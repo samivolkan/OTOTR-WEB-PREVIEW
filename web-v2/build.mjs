@@ -5,9 +5,9 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 import path from 'node:path';
 const src=path.dirname(fileURLToPath(import.meta.url));
 const out=path.resolve(src,fs.existsSync(path.join(src,'../dist/ui.js'))?'../dist':'../v2');
-// A returning visitor may have cached the previous homepage controls.
+// Invalidate the same assets on every route, including old bookmarks.
 const versionOf=name=>createHash('sha256').update(fs.readFileSync(path.join(out,name))).digest('hex').slice(0,12);
-const paletteRevision='?v='+versionOf('portal.css')+versionOf('ui.js');
+const paletteRevision='?v='+createHash('sha256').update(['design.css','portal.css','kiyi.css','theme.js','ui.js'].map(versionOf).join('')).digest('hex').slice(0,14);
 const get=p=>fs.readFileSync(path.join(src,p),'utf8');
 const json=p=>JSON.parse(get(p));
 const put=(name,content)=>{const target=path.resolve(out,name);if(!target.startsWith(out+path.sep))throw Error('Invalid target');fs.mkdirSync(path.dirname(target),{recursive:true});fs.writeFileSync(target,content)};
@@ -88,28 +88,25 @@ ${routePath==='yayin'?'':'<link rel="canonical" href="'+canonical+'">'}
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="${base}assets/favicon.svg">${routePath?'':'<link rel="preload" as="image" href="./assets/hero.webp">'}
 <link rel="preload" as="font" href="${base}assets/Inter-2.woff2" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="${base}assets/fonts.css"><link rel="stylesheet" href="${base}design.css"><link rel="stylesheet" href="${base}portal.css${routePath?'':paletteRevision}">
+<link rel="stylesheet" href="${base}assets/fonts.css"><link rel="stylesheet" href="${base}design.css${paletteRevision}"><link rel="stylesheet" href="${base}portal.css${paletteRevision}">
 <script type="application/ld+json" id="record-schema">${ld(graph)}</script>
 ${crumb?'<script type="application/ld+json">'+ld(crumb)+'</script>':''}
-<script src="${base}config.js" defer></script><script type="module" src="${base}ui.js${routePath?'':paletteRevision}"></script></head>
+<script src="${base}config.js" defer></script><script type="module" src="${base}ui.js${paletteRevision}"></script></head>
 <body id="anasayfa" data-root="${base}" data-view="${routePath?'inside':'home'}">
 ${nav}<main id="icerik">${patch(main)}</main>${patch(bar)}${foot}
 <script id="public-data" type="application/json">${ld(state)}</script></body></html>`;
  const file=(routePath?routePath+'/':'')+'index.html';
- if(production)put(file,page);
- else{
-  const {classic,coast}=variants(page,base,routePath);
-  put(file,classic);
-  put('kiyi/'+file,coast);
- }
+ const {classic,coast}=variants(page,base,routePath,paletteRevision);
+ put(file,classic);
+ if(!production)put('kiyi/'+file,coast);
  urls.add(routePath)
 }
 generate('','OtoTR Oto Ekspertiz | Paketler, Randevu ve Online Rapor','OtoTR oto ekspertiz paketlerini ve fiyatlarını karşılaştırın. Şubenizden randevu alın, raporunuza QR kodla erişin veya franchise başvurusu yapın.',home.replace('Tarafsız Rapor.<br>', '<span class="sr-only">OtoTR Oto Ekspertiz. </span>Tarafsız Rapor.<br>').replace('aria-label="Paket seçin" role="group"></div>', 'aria-label="Paket seçin" role="group">'+pricing+'</div>'));
 for(const x of items)generate(route(x),x.details.seoTitle||x.title+' | OtoTR Ekspertiz',x.details.seoDescription||x.summary,`<div id="publication" data-updated="${x.updated_at}">${detail(x,items,'',known)}</div>`,{record:x});
-generate('yayin','OtoTR Yayınları','OtoTR şube bilgileri ve ekspertiz rehberleri.','<div id="publication"><div class="wrap inside"><h1>OtoTR yayınları</h1></div></div>');
+generate('yayin','OtoTR Yayınları','OtoTR şube bilgileri ve ekspertiz rehberleri.','<div id="publication"><div class="wrap inside"><h1>OtoTR yayınları</h1><div class="morelinks"><a href="blog/">Tüm yazılar</a><a href="subeler/">Şubeler</a></div></div></div>');
 for(const p of corp){
  const article=p.sections.map(s=>'<h2>'+h(s.title)+'</h2>'+paragraphs(s.body)).join('');
- generate(p.slug,p.title+' | OtoTR Ekspertiz',p.description,title(p.title,p.description)+`<div class="wrap info-layout corp"><article class="article">${article}${p.slug==='cerez-politikasi'?'<button id="forget" class="btn secondary compact">Renk tercihini sıfırla</button>':''}<p class="origin-note">${p.slug==='kurumsal'?'OtoTR hakkında daha fazla bilgi için':'Bu sayfa bilgilendirme özetidir. Tüm koşullar için'} <a href="${h(p.source)}">OtoTR’nin güncel metnini okuyun.</a></p></article><aside class="office"><h2>Kurumsal</h2>${corp.filter(q=>q!==p).map(q=>'<a href="'+q.slug+'/">'+h(q.title)+'</a>').join('')}<a href="iletisim/">İletişim</a></aside></div>`)
+ generate(p.slug,p.title+' | OtoTR Ekspertiz',p.description,title(p.title,p.description)+`<div class="wrap info-layout corp"><article class="article">${article}${p.slug==='cerez-politikasi'?'<button id="forget" class="btn secondary compact">Tasarım ve renk tercihini sıfırla</button>':''}<p class="origin-note">${p.slug==='kurumsal'?'OtoTR hakkında daha fazla bilgi için':'Bu sayfa bilgilendirme özetidir. Tüm koşullar için'} <a href="${h(p.source)}">OtoTR’nin güncel metnini okuyun.</a></p></article><aside class="office"><h2>Kurumsal</h2>${corp.filter(q=>q!==p).map(q=>'<a href="'+q.slug+'/">'+h(q.title)+'</a>').join('')}<a href="iletisim/">İletişim</a></aside></div>`)
 }
 const blogSearch='<div class="searchbox"><i data-i="search"></i><input type="search" id="query-blog" placeholder="Yazılarda ara" aria-label="Yazılarda ara"><span id="story-count" role="status"></span></div>';
 const oldLinks=posts=>posts.map(p=>`<a class="story" href="${h(p.source)}"><span>${h(p.category)}</span><h3>${h(p.title)}</h3><p>${h(p.excerpt)}</p><strong>ototr.com’da oku</strong></a>`).join('');
@@ -129,7 +126,7 @@ generate('sss','Oto Ekspertiz Hakkında Sık Sorulan Sorular | OtoTR','Oto ekspe
 for(const [p,t,desc,action] of [
  ['randevu','Oto ekspertiz randevusu','Şubeyi ve paketi seçtikten sonra ototr.com takviminde açık saatleri görün. İletişim bilgileriniz ve onayınızla randevu tamamlanır.',primary('book','Randevu Al')],
  ['rapor-sorgula','Online ekspertiz raporu','Raporunuzu kişisel bağlantınız veya QR kodunuzla açın. Plaka ve rapor numarası ile yalnızca teknik özeti doğrulayabilirsiniz.',primary('report','Online Rapor')],
- ['iletisim','OtoTR iletişim','Randevu ve rapor desteği için şubenize, öneri ve şikâyetleriniz için genel merkeze ulaşın. Hafta içi 08.30–18.30 arasında bize ulaşabilirsiniz.','<a href="tel:+905527415143" class="btn primary">0552 741 51 43</a><a href="https://wa.me/905527415143" class="btn secondary">WhatsApp</a><a href="mailto:info@ototr.com">info@ototr.com</a><a href="https://ototr.com/iletisim">Öneri ve şikâyet formu</a>']
+ ['iletisim','OtoTR iletişim','Randevu ve rapor desteği için şubenize, öneri ve şikâyetleriniz için genel merkeze ulaşın. Hafta içi 08.30–18.30 arasında bize ulaşabilirsiniz.','<a href="tel:+905527415143" class="btn primary"><i data-i="phone"></i>0552 741 51 43</a><a href="https://wa.me/905527415143" class="btn secondary">WhatsApp</a><a href="mailto:info@ototr.com">info@ototr.com</a><a href="https://ototr.com/iletisim">Öneri ve şikâyet formu</a>']
 ])generate(p,t+' | OtoTR',desc,title(t,desc)+'<div class="wrap morelinks cities">'+action+'</div>'+placeList+'<div class="wrap morelinks cities"><a href="subeler/">Tüm şubeler</a><a href="paketler/">Paketler</a></div>');
 const privateRoutes=new Set(items.filter(x=>x.details.noindex).map(route));
 const canonicalList=[...urls].filter(p=>p!=='yayin'&&!privateRoutes.has(p)).map(p=>origin+p).concat(archive.map(p=>p.source));

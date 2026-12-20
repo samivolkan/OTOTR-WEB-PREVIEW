@@ -42,6 +42,7 @@ for(const [file,html] of pages){
   assert.match(html,/<meta name="robots" content="noindex[,\"]/i,file);
   const titleMatch=html.match(/<title>([^<]+)<\/title>/)?.[1];
   assert(titleMatch);unique(titles,theme+titleMatch,file);
+  assert.match(markup,/src="[^"]*theme\.js\?v=/,file+' ilk görünüm');
   if(route==='yonetim'){
     assert.match(html,/noindex,nofollow/);
     for(const id of ['connect','try','form','preview','save','publish','archive'])assert(ids.includes(id),file+' '+id);
@@ -49,14 +50,20 @@ for(const [file,html] of pages){
     continue;
   }
   assert.equal(markup.match(/<h1\b/g)?.length,1,file+' h1');
+  assert.match(markup,/<select id="appearance">/,file+' tasarım menüsü');
+  assert.match(markup,/id="coast-style"/,file+' tema stili');
+  if(route==='iletisim')assert.match(markup,/<a href="tel:\+905527415143" class="btn primary">[^]*?0552 741 51 43<\/a>/,file);
   if(!route){
-    const palette=markup.match(/<div\b[^>]*class="tones"[^>]*>[\s\S]*?<\/div>/)?.[0]||'';
-    const buttons=palette.match(/<button\b[^>]*>/g)||[];
-    const expected=coastal?['kiyi','bulut','cam','aksam','klasik']:['gumus','buz','ada','mercan'];
-    assert.deepEqual(buttons.map(b=>b.match(/data-tone="([^"]+)"/)?.[1]),expected,file+' renk seçenekleri');
-    for(const b of buttons)assert(b.match(/aria-label="([^"]+)"/)?.[1].trim(),file+' renk adı');
-    assert.equal(buttons.filter(b=>b.includes('aria-pressed="true"')).length,1,file+' ilk seçili renk');
-    if(!coastal)assert.match(palette,/<a\b[^>]*href="\.\/kiyi\/"/,file+' Kıyı bağlantısı');
+    const palettes=Array.from(markup.matchAll(/<div class="tones [^"]+"[^>]*>[\s\S]*?<\/div>/g),m=>m[0]);
+    assert.equal(palettes.length,2,file+' tema sayısı');
+    const all=[['gumus','buz','ada','mercan'],['kiyi','bulut','cam','aksam','klasik']];
+    for(const [i,palette] of palettes.entries()){
+      const buttons=palette.match(/<button\b[^>]*data-tone="[^"]+"[^>]*>/g)||[];
+      assert.deepEqual(buttons.map(b=>b.match(/data-tone="([^"]+)"/)?.[1]),all[i],file+' renk seçenekleri');
+      for(const b of buttons)assert(b.match(/aria-label="([^"]+)"/)?.[1].trim(),file+' renk adı');
+      assert.equal(buttons.filter(b=>b.includes('aria-pressed="true"')).length,1,file+' ilk seçili renk');
+    }
+    assert.match(palettes[0],/data-switch="kiyi"/,file+' Kıyı geçişi');
   }
   const description=html.match(/<meta name="description" content="([^"]+)"/)?.[1];
   assert(description);unique(descriptions,theme+description,file);

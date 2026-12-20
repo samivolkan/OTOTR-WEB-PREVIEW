@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="tr" data-tone="gumus"><head>
+<html lang="tr" data-tone="gumus" data-design="klasik" data-palette="klasik"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff"><meta name="referrer" content="strict-origin-when-cross-origin">
 <title>OtoTR Oto Ekspertiz | Paketler, Randevu ve Online Rapor</title><meta name="description" content="OtoTR oto ekspertiz paketlerini ve fiyatlarını karşılaştırın. Şubenizden randevu alın, raporunuza QR kodla erişin veya franchise başvurusu yapın.">
@@ -10,16 +10,17 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="./assets/favicon.svg"><link rel="preload" as="image" href="./assets/hero.webp">
 <link rel="preload" as="font" href="./assets/Inter-2.woff2" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="./assets/fonts.css"><link rel="stylesheet" href="./design.css"><link rel="stylesheet" href="./portal.css?v=4b97fabe08a6218812c4a5ab">
+<link rel="stylesheet" href="./assets/fonts.css"><link rel="stylesheet" href="./design.css?v=bb94cb1bdf68d0"><link rel="stylesheet" href="./portal.css?v=bb94cb1bdf68d0">
 <script type="application/ld+json" id="record-schema">{"@context":"https://schema.org","@type":"Organization","@id":"https://ototr.com/#ototr","name":"OtoTR Ekspertiz","url":"https://ototr.com/","telephone":"+905527415143","logo":"https://ototr.com/assets/images/ototr-logo.svg","email":"info@ototr.com","sameAs":["https://www.instagram.com/ototr.ekspertiz/","https://www.facebook.com/ototr","https://www.linkedin.com/company/ototr"]}</script>
 
-<script src="./config.js" defer></script><script type="module" src="./ui.js?v=4b97fabe08a6218812c4a5ab"></script></head>
-<body id="anasayfa" data-root="./" data-view="home">
+<script src="./config.js" defer></script><script type="module" src="./ui.js?v=bb94cb1bdf68d0"></script><link id="coast-style" rel="stylesheet" href="./kiyi.css?v=bb94cb1bdf68d0" media="(scripting: enabled)">
+<script src="./theme.js?v=bb94cb1bdf68d0"></script></head>
+<body id="anasayfa" data-files="./" data-root="./" data-view="home">
 
 <a class="skip" href="#icerik">İçeriğe geç</a>
 <header class="header">
   <div class="wrap bar">
-    <a href="#anasayfa" class="logo" aria-label="OtoTR Ekspertiz ana sayfa"><img src="./assets/ototr-logo.svg" width="162" height="48" alt="OtoTR Ekspertiz"></a>
+    <a href="#anasayfa" class="logo" aria-label="OtoTR Ekspertiz ana sayfa"><img class="classic-only" src="./assets/ototr-logo.svg" width="162" height="48" alt="OtoTR Ekspertiz"><img class="coast-only" src="./assets/ototr-logo-beyaz.svg" width="162" height="48" alt=""></a>
     <nav id="menu" aria-label="Ana menü">
       <a href="#anasayfa" aria-current="page">Ana Sayfa</a>
       <a href="#paketler">Paketler</a>
@@ -47,9 +48,9 @@
 <main id="icerik">
   <section class="hero" aria-labelledby="slogan">
     <div class="hero-stage">
-      <div class="studio">
+      <div class="horizon coast-only"></div><div class="studio">
         <div class="photograph">
-          <img src="./assets/hero.webp" alt="Stüdyoda gümüş renkli spor otomobil" fetchpriority="high" width="1536" height="1024">
+          <img class="classic-only" src="./assets/hero.webp" alt="Stüdyoda gümüş renkli spor otomobil" fetchpriority="high" width="1536" height="1024"><img class="coast-only" src="./assets/kiyi.webp" alt="Dağların önünde, göl kıyısında gümüş renkli otomobil" loading="lazy" width="1536" height="1024">
         </div>
         <div class="points" role="group" aria-label="Araç üzerindeki ekspertiz noktaları">
           <button class="point bonnet active" data-point="0" aria-label="Kaporta ve boya kontrolünü incele">
@@ -68,9 +69,9 @@
       </div>
       <div class="wrap hero-inner">
         <div class="hero-copy">
-          <div class="kicker"><span class="stripes" aria-hidden="true"></span>Bağımsız Oto Ekspertiz</div>
+          <div class="kicker"><span class="stripes classic-only" aria-hidden="true"></span><span class="coast-only"><i data-i="shield"></i></span>Bağımsız Oto Ekspertiz</div>
           <h1 id="slogan"><span class="sr-only">OtoTR Oto Ekspertiz. </span>Tarafsız Rapor.<br><em>Gerçek Güvence.</em></h1>
-          <p>Kaportadan motora, aracın durumunu<br class="wide"> ölçümler ve fotoğraflarla raporluyoruz.</p>
+          <p class="classic-only">Kaportadan motora, aracın durumunu<br class="wide"> ölçümler ve fotoğraflarla raporluyoruz.</p><p class="coast-only">Aracın kaportasını, motorunu ve mekanik aksamını inceliyor, bulguları fotoğraflarla raporluyoruz.</p>
           <div class="actions">
             <button class="btn primary" data-panel="book"><i data-i="calendar"></i>Randevu Al</button>
             <button class="btn secondary" data-panel="report"><i data-i="file"></i>Online Rapor</button>
@@ -78,12 +79,18 @@
           <button class="promise" data-panel="guarantee"><i data-i="shield"></i><span>7 gün / 1.000 km geri alım güvencesi</span><i data-i="info"></i></button>
         </div>
       </div>
-      <div class="tones" role="group" aria-label="Arka plan renk geçişleri">
+      <div class="tones studio-palette" role="group" aria-label="Arka plan renk geçişleri">
         <button data-tone="gumus" aria-label="Gümüş" title="Gümüş" aria-pressed="true"></button>
         <button data-tone="buz" aria-label="Buz mavisi" title="Buz mavisi" aria-pressed="false"></button>
         <button data-tone="ada" aria-label="Adaçayı" title="Adaçayı" aria-pressed="false"></button>
         <button data-tone="mercan" aria-label="Mercan" title="Mercan" aria-pressed="false"></button>
-      <a class="tone-switch" href="./kiyi/" title="Kıyı" aria-label="Kıyı">Kıyı</a></div>
+      <button data-switch="kiyi" class="tone-switch" title="Kıyı">Kıyı</button></div><div class="tones shore-palette" role="group" aria-label="Renk ve tasarım seçimi">
+    <button data-tone="kiyi" title="Kıyı" aria-label="Kıyı" aria-pressed="true"></button>
+    <button data-tone="bulut" title="Mavi saat" aria-label="Mavi saat" aria-pressed="false"></button>
+    <button data-tone="cam" title="Çam" aria-label="Çam" aria-pressed="false"></button>
+    <button data-tone="aksam" title="Gün batımı" aria-label="Gün batımı" aria-pressed="false"></button>
+    <button data-tone="klasik" class="tone-switch" title="Klasik" aria-label="Klasik" aria-pressed="false">Klasik</button>
+   </div>
     </div>
   </section>
   <div class="wrap shortcuts" aria-label="Hızlı erişim">
@@ -100,7 +107,20 @@
       <div><h2>Franchise</h2><p>OtoTR ailesine kendi<br> şubenizle katılın.</p><span>Başvuru Yap</span></div>
     </a>
   </div>
-  <section class="wrap block" id="paketler">
+  <div class="wrap gateways" aria-label="Hızlı erişim">
+      <a class="gateway" href="#paketler">
+       <img src="./assets/c1.webp" width="1600" height="900" alt="">
+       <div><i data-i="compare"></i><h2>Ekspertiz paketleri</h2><span>Kapsamı ve fiyatları incele <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></span></div>
+      </a>
+      <a class="gateway" href="#subeler">
+       <img src="./assets/nilufer.webp" width="1600" height="900" alt="">
+       <div><i data-i="pin"></i><h2>En yakın şube</h2><span>Şubeleri keşfet <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></span></div>
+      </a>
+      <a class="gateway join" href="#franchise">
+       <img src="./assets/franchise.webp" width="1586" height="992" alt="">
+       <div><i data-i="store"></i><h2>Franchise</h2><span>İş ortağımız olun <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></span></div>
+      </a>
+     </div><section class="wrap block" id="paketler">
     <div class="section-top">
       <div><div class="kicker"><span class="stripes"></span>Paketler</div><h2>Ekspertiz paketleri</h2></div>
       <button class="btn secondary compact" data-panel="compare"><i data-i="compare"></i>Paketleri Karşılaştır</button>
@@ -162,7 +182,11 @@
       <div><h3>Kurumsal</h3><a href="./kurumsal/">Hakkımızda</a><a href="./franchise/">Franchise Başvurusu</a><a href="./geri-alim-garantisi/">Geri Alım Güvencesi</a><a href="./iletisim/">İletişim</a><a href="./sss/">Sık Sorulan Sorular</a></div>
       <div><h3>Genel merkez</h3><a class="call" href="tel:+905527415143">0552 741 51 43</a><a href="mailto:info@ototr.com">info@ototr.com</a><a href="https://wa.me/905527415143" target="_blank" rel="noopener noreferrer">WhatsApp</a><a href="https://www.instagram.com/ototr.ekspertiz/" target="_blank" rel="noopener noreferrer">Instagram</a></div>
     </div>
-    <div class="legal"><a class="switch-look" href="./kiyi/">Kıyı tasarımı ↗</a><span>© 2026 OtoTR Ekspertiz</span><div><a href="./aydinlatma-metni/">KVKK Aydınlatma Metni</a><a href="./gizlilik-politikasi/">Gizlilik Politikası</a><a href="./cerez-politikasi/">Çerez Politikası</a></div></div>
+    <div class="legal"><label class="appearance">Tasarım ve renk
+ <select id="appearance">
+  <optgroup label="Kıyı"><option value="kiyi">Kıyı</option><option value="bulut">Mavi saat</option><option value="cam">Çam</option><option value="aksam">Gün batımı</option></optgroup>
+  <optgroup label="Klasik"><option value="gumus">Klasik · Gümüş</option><option value="buz">Buz mavisi</option><option value="ada">Adaçayı</option><option value="mercan">Mercan</option></optgroup>
+ </select></label><span>© 2026 OtoTR Ekspertiz</span><div><a href="./aydinlatma-metni/">KVKK Aydınlatma Metni</a><a href="./gizlilik-politikasi/">Gizlilik Politikası</a><a href="./cerez-politikasi/">Çerez Politikası</a></div></div>
   </div>
 </footer>
 <dialog aria-labelledby="panel-title" id="panel">

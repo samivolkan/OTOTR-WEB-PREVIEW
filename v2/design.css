@@ -248,7 +248,7 @@ td button{font-weight:630;font-size:.91rem;color:var(--brand)}
   .menu-button[aria-expanded=true] span:nth-child(2){opacity:0}
   .menu-button[aria-expanded=true] span:last-child{transform:translateY(-7px) rotate(-45deg)}
   .bar nav{position:absolute;display:none;top:100%;left:0;right:0;height:auto;max-height:calc(100dvh - var(--header));overflow:auto;align-items:stretch;flex-direction:column;gap:0;background:white;padding:10px var(--inset) 22px;box-shadow:0 25px 40px #17202f24;font-size:1rem}
-  .bar nav.open{display:flex}.bar nav>a,.mobile-link,.company>button{display:flex;align-items:center;text-align:left;width:100%;padding:14px 0;border-bottom:1px solid var(--line);font-weight:550;gap:11px}.company>button{justify-content:space-between}
+  .bar nav.open{display:flex}.bar nav>a,.mobile-link,.company>button{display:flex;align-items:center;text-align:left;width:100%;padding:11px 0;min-height:46px;border-bottom:1px solid var(--line);font-weight:550;gap:11px}.company>button{justify-content:space-between}
   .bar nav>a[aria-current]:after{display:none}
   #corporate{position:static;width:100%;box-shadow:none;border:none;background:var(--soft)}
   .mobile-link svg{color:var(--brand)}
@@ -310,7 +310,7 @@ td button{font-weight:630;font-size:.91rem;color:var(--brand)}
   .select-row,#branch-list .select-row{padding:14px 16px;gap:12px}
   .select-row .copy small{font-size:.875rem}
   .checks li{font-size:.95rem}
-  .block{padding-block:58px}
+  .block{padding-block:46px}
   #franchise{padding-top:54px}
   .franchise{display:flex;flex-direction:column;border-radius:19px}
   .franchise img{position:static;height:auto;order:1;width:100%;margin-top:-18px;mask-image:linear-gradient(to bottom,transparent 1%,#000 24%)}

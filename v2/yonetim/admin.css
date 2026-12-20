@@ -73,3 +73,18 @@ dialog{padding:0;max-width:none;width:min(95vw,720px);max-height:90dvh;border:no
   .save-bar{margin-inline:-4.35%}#change:empty{display:none}#change{font-size:.86rem}.dialog-head,#dialog-body{padding:18px}.panel:not(.desk){border-radius:14px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Shared visitor preference also applies to the publisher's workspace. */
+:root[data-tone=buz]{background:#f0f5fa}
+:root[data-tone=ada]{background:#eff6f4}
+:root[data-tone=mercan]{background:#fbf4f2}
+:root[data-design=kiyi]{--red:#096474;--sky:#144e5d;--ink:#142f37;--line:#ccdfdf;background:#e8f5f3}
+:root[data-tone=bulut]{--red:#345594;--sky:#273e64;background:#eaf1fb}
+:root[data-tone=cam]{--red:#23604a;--sky:#184e46;background:#e4f4e9}
+:root[data-tone=aksam]{--red:#8a3947;--sky:#603d44;background:#f6efe9}
+[data-design=kiyi] .bar{background:var(--sky);color:white}
+[data-design=kiyi] .bar .brand img{content:url('../assets/ototr-logo-beyaz.svg')}
+[data-design=kiyi] .bar :is(.site,#identity){color:#fff}
+[data-design=kiyi] .bar .btn{color:var(--ink)}
+[data-design=kiyi] .red:hover{background:var(--sky);border-color:var(--sky)}
+[data-design=kiyi] .btn{border-radius:30px}

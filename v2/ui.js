@@ -1,7 +1,6 @@
 import {frontPosts,branchData,phone,wa,slug,contact,lineup,cards,href,detail,route,h,schema} from './render.js';
-let base=document.body.dataset.root;
+const base=document.body.dataset.root;
 const files=document.body.dataset.files||base;
-const coast=document.documentElement.dataset.design==='kiyi';
 const state=JSON.parse(document.getElementById('public-data').textContent);
 const known=new Set(state.routes);
 let records=state.items;
@@ -46,7 +45,7 @@ const points=[
   ['Fren & Süspansiyon','Fren kuvvetlerini ve süspansiyonun tekerlekler arasındaki dengesini değerlendiriyoruz.',['Ön ve arka aks fren kuvvetleri','Sağ ve sol tekerlekler arasındaki fark','Amortisör performansı'],1],
   ['Motor & Mekanik','Motorun çalışmasını, sıvı seviyelerini ve sızıntı izlerini inceliyor, bulguları rapora işliyoruz.',['Yağ ve soğutma sistemi','Rölanti ve motor sesi','Şanzıman ve alt mekanik'],0]
 ];
-let chosen=2, branchId=state.branch||branches[0]?.id, tone=document.documentElement.dataset.tone, currentPoint=0;
+let chosen=2, branchId=state.branch||branches[0]?.id, currentPoint=0;
 const header=$('.header'), nav=$('#menu'), menuButton=$('.menu-button'), corp=$('#corporate'), corpButton=$('#kurumsal');
 function openCorp(value){corp.hidden=!value;corpButton.setAttribute('aria-expanded',value)}
 function openNav(value){nav.classList.toggle('open',value);menuButton.setAttribute('aria-expanded',value);menuButton.setAttribute('aria-label',value?'Menüyü kapat':'Menüyü aç');if(!value)openCorp(false)}
@@ -60,75 +59,13 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&!panel.open){if(!corp.hidden){openCorp(false);corpButton.focus()}else if(nav.classList.contains('open')){openNav(false);menuButton.focus()}}
 });
 function syncNav(){
- if(coast)header.classList.toggle('scrolled',scrollY>16);
+ header.classList.toggle('scrolled',scrollY>16);
  if(state.path)return;
  const links=$$('#menu>a[href^="#"]');
  const selected=links.filter(a=>$(a.hash).getBoundingClientRect().top<innerHeight*.34).at(-1);
  links.forEach(a=>{if(a===selected && $('#sorular').getBoundingClientRect().top>innerHeight*.34)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
 }
 addEventListener('scroll',syncNav,{passive:true});syncNav();
-const choices=$$('.tones button[data-tone]');
-const alternate=$('#classic-parts');
-function mountLooks(){
- const sheet=$('link[href$="kiyi.css"]'),logo=$('.header .logo img'),car=$('.photograph img');
- const blocks=[$('.hero-copy .kicker'),$('.hero-copy p'),$('.gateways')];
- $$('i[data-i]',alternate.content).forEach(el=>el.outerHTML=icon(el.dataset.i));
- const other=[...alternate.content.children];
- const switcher=$('a.switch-look');
- const original={car:car.src,alt:car.alt,logo:logo.src};
- const nextCar=new Image(),nextLogo=new Image();
- nextCar.fetchPriority='low';nextLogo.fetchPriority='low';
- nextCar.src=files+'assets/hero.webp';nextLogo.src=files+'assets/ototr-logo.svg';
- return classic=>{
-  // Replace only the visual elements. Branch, package and dialog state stay intact.
-  sheet.disabled=classic;
-  document.documentElement.classList.toggle('show-classic',classic);
-  $('.horizon').hidden=classic;
-  car.src=classic?nextCar.src:original.car;
-  car.alt=classic?'Stüdyoda gümüş renkli spor otomobil':original.alt;
-  logo.src=classic?nextLogo.src:original.logo;
-  const source=classic?blocks:other,target=classic?other:blocks;
-  source.forEach((el,i)=>el.replaceWith(target[i]));
-  const previous=base;
-  base=classic?files:document.body.dataset.root;
-  for(const a of $$('a[href]')){
-   const ref=a.getAttribute('href');
-   if(a===switcher||!ref.startsWith(previous)||(previous!==files&&ref.startsWith(files)))continue;
-   a.setAttribute('href',base+ref.slice(previous.length));
-  }
-  switcher.href=classic?'./':files;
-  switcher.textContent=classic?'Kıyı tasarımı ↗':'Klasik tasarım ↗';
- };
-}
-const changeLook=alternate?mountLooks():null;
-let transition, sequence=0;
-function setTone(next,manual=false){
- if(!choices.some(b=>b.dataset.tone===next))return;
- const ticket=++sequence;
- const different=changeLook&&((tone==='klasik')!==(next==='klasik'));
- const apply=()=>{
-  if(ticket!==sequence)return;
-  if(different)changeLook(next==='klasik');
-  tone=next;document.documentElement.dataset.tone=next;
-  choices.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tone===next)));
-  if(!coast)try{localStorage.setItem('ototr-tone',next)}catch{}
-  if(coast){
-   $('meta[name="theme-color"]').content=({kiyi:'#144e5d',bulut:'#273e64',cam:'#184e46',aksam:'#603d44',klasik:'#ffffff'})[next];
-   if(manual){
-    const url=new URL(location.href);
-    if(next==='kiyi')url.searchParams.delete('renk');else url.searchParams.set('renk',next);
-    history.replaceState(history.state,'',url);
-   }
-  }
- };
- if(manual&&different&&document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-  transition?.skipTransition();
-  transition=document.startViewTransition(apply);
- }else apply();
-}
-if(changeLook)setTone(new URLSearchParams(location.search).get('renk'));
-if(!coast)try{setTone(localStorage.getItem('ototr-tone'))}catch{}
-choices.forEach(b=>b.onclick=()=>setTone(b.dataset.tone,true));
 function selectPoint(btn){
  currentPoint=Number(btn.dataset.point);
  $$('.point').forEach(b=>b.classList.toggle('active',b===btn))
@@ -228,7 +165,7 @@ function openCompare(){
 function showPoint(){
  const [label,desc,items,idx]=points[currentPoint];
  title.textContent=label;content.innerHTML='<p>'+desc+'</p>'+checks(items)+'<p class="subnote">'+(idx===0?'Tüm ekspertiz paketlerinde yer alır.':'Uzman, Dolu Dolu ve OtoTR 360 Güvence paketlerinde yer alır.')+'</p><button class="btn primary full" id="explore">Paketleri İncele</button>';
- $('#explore').onclick=()=>{panel.close();selectPackage(idx);location.href=base+'paketler/'};
+ $('#explore').onclick=()=>{panel.close();selectPackage(idx);location.hash='paketler';$('#paketler').scrollIntoView()};
 }
 function openPartner(){
  title.textContent='Franchise başvurusu';
@@ -361,7 +298,7 @@ function populate(rows){
   latest.innerHTML=cards(articles,base,known);
  }
  const dest=$('#publication');
- if(dest){
+ if(dest && (state.key||new URLSearchParams(location.search).has('slug'))){
   const q=new URLSearchParams(location.search),key=state.key||q.get('slug'),kind=state.kind||q.get('tur');
   const rec=rows.find(x=>x.slug===key&&x.kind===kind);
   if(rec){
@@ -395,15 +332,10 @@ function filterArticles(){
  $('#story-count').textContent=n? n+' yazı':'Bu arama için yazı bulunamadı.';
 }
 $('#query-blog')?.addEventListener('input',filterArticles);
-$('#forget')?.addEventListener('click',()=>{
- try{localStorage.removeItem('ototr-tone')}catch{}
- if(!coast)document.documentElement.dataset.tone='gumus';
- $('#forget').textContent='Renk tercihi sıfırlandı'
-});
 if(!state.branch&&state.path!=='subeler')setDock();
 else setDock(branches.find(b=>b.id===(state.branch||branchId)));
 filterArticles();
-if(state.path==='yayin'){
+if(state.path==='yayin'&&new URLSearchParams(location.search).has('slug')){
  $('#publication').innerHTML='<div class="wrap inside"><p role="status">Yayın yükleniyor…</p></div>'
 }
 const api=window.OTOTR.api+'/content';

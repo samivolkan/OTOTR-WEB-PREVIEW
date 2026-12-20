@@ -99,11 +99,11 @@
     "sections": [
       {
         "title": "Bu sayfalarda hangi bilgiler tutulur?",
-        "body": "Ziyaretçi sayfalarındaki OtoTR uygulaması reklam veya analiz çerezi yerleştirmez. Renk seçiminiz, sonraki ziyaretinizde aynı görünümü sunmak için tarayıcınızın yerel depolamasında ototr-tone adıyla tutulabilir. Bu kayıt seçtiğiniz renk adını içerir."
+        "body": "Ziyaretçi sayfalarındaki OtoTR uygulaması reklam veya analiz çerezi yerleştirmez. Tasarım ve renk seçiminiz, aynı tarayıcıyla bu siteye döndüğünüzde ve sayfalar arasında gezerken korunur. Tarayıcıda ototr-tone adıyla yalnızca görünüm kodu saklanır. Yerel depolama kapalıysa tercih geçici olarak sekmede ya da site içi bağlantılarda taşınabilir."
       },
       {
         "title": "Renk seçiminizi değiştirme ve silme",
-        "body": "Ana sayfadaki renk seçeneklerinden farklı bir ton seçebilirsiniz. Yerel kaydın belirli bir bitiş tarihi yoktur. Tercihi kaldırmak için tarayıcınızın gizlilik veya site ayarlarından bu siteye ait verileri temizleyin. Depolamayı engellerseniz tarayıcınız seçiminizi bir sonraki ziyarette hatırlamayabilir."
+        "body": "Görünümü ana sayfadan veya her sayfanın altındaki tasarım menüsünden değiştirebilirsiniz. Yerel kaydın belirli bir bitiş tarihi yoktur. Tercihi kaldırmak için bu sayfadaki sıfırlama düğmesini kullanın. Depolamayı engellerseniz tarayıcınız seçiminizi bir sonraki ziyarette hatırlamayabilir."
       },
       {
         "title": "ototr.com’daki çerezler",
