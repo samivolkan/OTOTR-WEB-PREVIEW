@@ -21,7 +21,9 @@ const unique = (set,value,file) => {
   set.add(value);
 };
 for(const [file,html] of pages){
-  const route=file.slice(0,-index.length).replace(/\/$/,'');
+  const coastal=file.startsWith('kiyi/');
+  const theme=coastal?'kiyi':'classic';
+  const route=file.replace(/^kiyi\//,'').slice(0,-index.length).replace(/\/$/,'');
   const markup=html.replace(/(<script\b[^>]*>)[\s\S]*?<\/script>/gi,'$1</script>');
   const ids=Array.from(markup.matchAll(/\sid="([^"]+)"/g),m=>m[1]);
   assert.equal(ids.length,new Set(ids).size,file+' tekrarlanan id');
@@ -38,7 +40,8 @@ for(const [file,html] of pages){
   }
   assert.match(html,/<html lang="tr"/,file);
   assert.match(html,/<meta name="robots" content="noindex[,\"]/i,file);
-  unique(titles,html.match(/<title>([^<]+)<\/title>/)?.[1],file);
+  const titleMatch=html.match(/<title>([^<]+)<\/title>/)?.[1];
+  assert(titleMatch);unique(titles,theme+titleMatch,file);
   if(route==='yonetim'){
     assert.match(html,/noindex,nofollow/);
     for(const id of ['connect','try','form','preview','save','publish','archive'])assert(ids.includes(id),file+' '+id);
@@ -46,11 +49,15 @@ for(const [file,html] of pages){
     continue;
   }
   assert.equal(markup.match(/<h1\b/g)?.length,1,file+' h1');
-  unique(descriptions,html.match(/<meta name="description" content="([^"]+)"/)?.[1],file);
+  const description=html.match(/<meta name="description" content="([^"]+)"/)?.[1];
+  assert(description);unique(descriptions,theme+description,file);
+  const toolbar=markup.match(/<nav class="dock"[\s\S]*?<\/nav>/)?.[0]||'';
+  assert.match(toolbar,/data-panel="book"[\s\S]*class="drive"[\s\S]*class="dial"[\s\S]*class="chat"/,file+' mobil araç sırası');
+  if(coastal)assert(markup.includes('kiyi.css')&&pages.has(file.slice(5)),file+' alternatif');
   for(const tag of ['title','description','image','url'])assert(html.includes('property="og:'+tag+'"'),file+' '+tag);
   const urls=Array.from(html.matchAll(/<link rel="canonical" href="([^"]+)"/g),m=>m[1]);
   assert.deepEqual(urls,route==='yayin'?[]:[live+route],file+' canonical');
-  if(urls.length)unique(canonical,urls[0],file);
+  if(urls.length&&!coastal)unique(canonical,urls[0],file);
   const embedded=JSON.parse(html.match(/<script id="public-data" type="application\/json">([\s\S]*?)<\/script>/)[1]);
   if(embedded.key&&embedded.items.find(x=>x.slug===embedded.key&&x.kind===embedded.kind)?.details.noindex)hiddenRoutes.add(live+route);
   const jsonld=Array.from(html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g),m=>JSON.parse(m[1]));
@@ -58,13 +65,13 @@ for(const [file,html] of pages){
   for(const x of jsonld){
     assert(x['@context']==='https://schema.org'&&x['@type'],file);
     if(x['@type']==='AutomotiveBusiness'){
-      branches++;
+      if(!coastal)branches++;
       assert(x.address?.addressLocality&&x.geo?.latitude&&x.geo?.longitude&&x.telephone&&x.hasMap,file);
-      assert(pages.get(index).includes(route+'/\"'),file+' ana sayfada eksik');
+      assert(pages.get((coastal?'kiyi/':'')+index).includes(route+'/\"'),file+' ana sayfada eksik');
       assert(markup.includes('tel:'+x.telephone)&&markup.includes('https://wa.me/')&&markup.includes('data-location='),file);
     }
     if(x['@type']==='BlogPosting'){
-      blog++;
+      if(!coastal)blog++;
       assert(x.author?.name&&x.headline&&x.mainEntityOfPage===live+route,file);
     }
     schemas++;

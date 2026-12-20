@@ -1,5 +1,7 @@
 import {frontPosts,branchData,phone,wa,slug,contact,lineup,cards,href,detail,route,h,schema} from './render.js';
 const base=document.body.dataset.root;
+const files=document.body.dataset.files||base;
+const coast=document.documentElement.dataset.design==='kiyi';
 const state=JSON.parse(document.getElementById('public-data').textContent);
 const known=new Set(state.routes);
 let records=state.items;
@@ -58,6 +60,7 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&!panel.open){if(!corp.hidden){openCorp(false);corpButton.focus()}else if(nav.classList.contains('open')){openNav(false);menuButton.focus()}}
 });
 function syncNav(){
+ if(coast)header.classList.toggle('scrolled',scrollY>16);
  if(state.path)return;
  const links=$$('#menu>a[href^="#"]');
  const selected=links.filter(a=>$(a.hash).getBoundingClientRect().top<innerHeight*.34).at(-1);
@@ -68,9 +71,9 @@ function setTone(next){
  if(!$('.tones button[data-tone="'+next+'"]'))return;
  tone=next;document.documentElement.dataset.tone=next;
  $$('.tones button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tone===tone));
- try{localStorage.setItem('ototr-tone',next)}catch{}
+ if(!coast)try{localStorage.setItem('ototr-tone',next)}catch{}
 }
-try{const pref=localStorage.getItem('ototr-tone');if(['gumus','ada','buz','mercan'].includes(pref))setTone(pref)}catch{}
+if(!coast)try{const pref=localStorage.getItem('ototr-tone');if(['gumus','ada','buz','mercan'].includes(pref))setTone(pref)}catch{}
 $$('.tones button').forEach(b=>b.onclick=()=>setTone(b.dataset.tone));
 function selectPoint(btn){
  currentPoint=Number(btn.dataset.point);
@@ -103,7 +106,7 @@ function selectBranch(id){
  $$('[data-branch]').forEach(el=>el.setAttribute('aria-pressed',Number(el.dataset.branch)===id));
  const record=records.find(x=>x.kind==='branch'&&+x.details.bookingId===id);
  branchInfo.hidden=false;
- branchInfo.innerHTML='<h3>'+h(b.city)+' '+h(b.town)+'</h3><p>'+h(b.address)+'</p><a class="call" href="'+phone(b.phone)+'">'+icon('phone')+h(b.phone)+'</a><p class="hours">Hafta içi '+h(b.hours)+'<br>'+h(b.weekend)+'</p><div class="actions">'+button('Randevu Al','book')+'<a class="btn secondary" href="'+h(b.map)+'" target="_blank" rel="noopener noreferrer">'+icon('map')+'Yol Tarifi</a></div><div class="morelinks"><a href="'+wa(b.wa)+'" target="_blank" rel="noopener noreferrer">WhatsApp</a><a href="'+href(record,base,known)+'">Şube detayları</a></div>';
+ branchInfo.innerHTML='<h3>'+h(b.city)+' '+h(b.town)+'</h3><p>'+h(b.address)+'</p><a class="call" href="'+phone(b.phone)+'">'+icon('phone')+h(b.phone)+'</a><p class="hours">Hafta içi '+h(b.hours)+'<br>'+h(b.weekend)+'</p><div class="actions">'+button('Randevu Al','book')+'<a class="btn secondary" href="'+h(b.map)+'" target="_blank" rel="noopener noreferrer">'+icon('map')+'Yol Tarifi</a></div><div class="morelinks"><a href="'+href(record,base,known)+'">Şube detayları</a><a href="'+wa(b.wa)+'" target="_blank" rel="noopener noreferrer">WhatsApp</a></div>';
 }
 function renderBranches(nearest=false){
  if(!branchFilter)return;
@@ -112,14 +115,17 @@ function renderBranches(nearest=false){
  if(distances)list.sort((a,b)=>distances[a.id]-distances[b.id]);
  branchList.innerHTML=list.map(b=>'<button class="select-row" data-branch="'+b.id+'">'+icon('pin')+'<span class="copy">'+h(b.town)+'<small>'+h(b.city)+(distances?' · '+distances[b.id].toLocaleString('tr-TR',{maximumFractionDigits:1})+' km (kuş uçuşu)':'')+'</small></span><span class="radio"></span></button>').join('');
  if(!list.length){
-  branchInfo.hidden=true;
+  branchInfo.hidden=true;setDock();
   branchList.innerHTML='<p>Bu bölgede şube bulunamadı.</p><button class="text-action" id="all-branches">Tüm şubeleri göster</button>';
   $('#all-branches').onclick=()=>{branchFilter.value='';renderBranches()};return;
  }
  $$('[data-branch]').forEach(b=>b.onclick=()=>selectBranch(+b.dataset.branch));
  selectBranch(nearest||!list.some(b=>b.id===branchId)?list[0].id:branchId)
 }
-if(branchFilter)branchFilter.oninput=()=>{locationMsg.hidden=true;renderBranches()};renderBranches();
+if(branchFilter){
+ branchFilter.oninput=()=>{locationMsg.hidden=true;renderBranches()};
+ renderBranches();
+}
 function distance(lat,lon,b){
  const rad=Math.PI/180;
  const a=Math.sin((b.lat-lat)*rad/2)**2+Math.cos(lat*rad)*Math.cos(b.lat*rad)*Math.sin((b.lon-lon)*rad/2)**2;
@@ -158,7 +164,7 @@ function openBooking(){
  };
  const update=()=>{$('#terms')?.remove();refresh()};
  $('#book-pack').onchange=update;$('#book-branch').onchange=update;refresh();
- $('#booking-link').onclick=()=>{selectPackage(+$('#book-pack').value);if(branchFilter)branchFilter.value='';branchId=+$('#book-branch').value;renderBranches()};
+ $('#booking-link').onclick=()=>{selectPackage(+$('#book-pack').value);if(branchFilter){marked=true;branchFilter.value='';branchId=+$('#book-branch').value;renderBranches()}};
 }
 function openCompare(){
  title.textContent='Paketleri karşılaştırın';
@@ -199,7 +205,7 @@ function openReport(){
   const session=++reportSession;
   $('#report-main').setAttribute('aria-pressed',full);$('#report-check').setAttribute('aria-pressed',!full);
   if(!full){
-   flow.innerHTML='<img class="report-hero" src="'+base+'assets/rapor.jpg" alt="Örnek OtoTR rapor kapağı"><p class="panel-copy">Rapor numaranız ve plakanızla kaydın teknik özetini doğrulayın. Tam rapora yalnızca size gönderilen bağlantı veya QR kodla erişebilirsiniz.</p>'+official('/rapor-sorgula','Raporu Doğrula')+'<p class="subnote">Rapor numarası her sayfanın üstünde ve son sayfadaki QR kodun altındadır.</p>';
+   flow.innerHTML='<img class="report-hero" src="'+files+'assets/rapor.jpg" alt="Örnek OtoTR rapor kapağı"><p class="panel-copy">Rapor numaranız ve plakanızla kaydın teknik özetini doğrulayın. Tam rapora yalnızca size gönderilen bağlantı veya QR kodla erişebilirsiniz.</p>'+official('/rapor-sorgula','Raporu Doğrula')+'<p class="subnote">Rapor numarası her sayfanın üstünde ve son sayfadaki QR kodun altındadır.</p>';
    return;
   }
   flow.innerHTML='<p class="panel-copy">OtoTR’nin size gönderdiği özel bağlantıyı yapıştırın veya raporunuzdaki QR kodun fotoğrafını seçin.</p><form class="panel-form" id="report-link"><label class="field">Rapor bağlantısı<input type="text" inputmode="url" autocomplete="off" spellcheck="false" autocapitalize="off" id="private-url" placeholder="https://ototr.com/…" required></label><button class="btn primary full" type="submit">'+icon('file')+'Raporumu Aç</button></form><div class="or">veya</div><input type="file" id="codefile" hidden accept="image/jpeg,image/png,image/webp,image/heic,image/heif"><button class="btn secondary upload" id="upload">'+icon('qr')+'QR Kod Fotoğrafı Seç</button><p class="error" role="alert" id="code-error" hidden></p><p class="subnote">QR fotoğrafı yalnızca cihazınızda okunur. Bağlantı ve fotoğraf bu sitede saklanmaz.</p><button id="report-lost" class="text-action">Bağlantım yok, şubemi bul</button>';
@@ -234,7 +240,7 @@ function openReport(){
 }
 async function readPhoto(file){
  if(file.size>25*1024*1024)throw new Error('size');
- if(!window.jsQR)await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=base+'assets/jsQR.js';s.onload=resolve;s.onerror=reject;document.head.append(s)});
+ if(!window.jsQR)await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=files+'assets/jsQR.js';s.onload=resolve;s.onerror=reject;document.head.append(s)});
  const bitmap=await createImageBitmap(file);const canvas=document.createElement('canvas');
  const scale=Math.min(1,2200/Math.max(bitmap.width,bitmap.height));const w=canvas.width=Math.ceil(bitmap.width*scale),h=canvas.height=Math.ceil(bitmap.height*scale);
  const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(bitmap,0,0,w,h);bitmap.close();
@@ -253,7 +259,7 @@ function showPanel(page){
   content.innerHTML='<p>OtoTR 360 Güvence paketinde, satın alma anında mevcut olup ekspertiz kapsamında incelenen ve raporda belirtilmeyen kritik kusurlar için geri alım başvurusu değerlendirilir.</p>'+checks(['7 gün / 1.000 km sınırı','En fazla 60 aylık araç','En fazla 100.000 km'])+'<p class="subnote">Her araç veya kusur kapsama girmez. Yayımlanan şartlar ve istisnalar geçerlidir. Bu güvence bir sigorta ürünü değildir.</p>'+official('/geri-alim-garantisi','Tüm Koşulları İncele','shield','secondary')+'<button class="text-action" data-choose="3">360 Güvence ile randevu al</button>';break;
  case 'about':
   title.textContent='OtoTR Ekspertiz';
-  content.innerHTML='<img class="partner-photo" src="'+base+'assets/nilufer.webp" alt="OtoTR şube konsepti"><p>İkinci el araç alımında kaporta, motor, mekanik ve güvenlik kontrollerini yapıyor, ölçümleri ve bulguları tek bir dijital raporda topluyoruz. Nilüfer, İnegöl ve Gebze şubelerimizde aynı rapor düzenini kullanıyoruz.</p>'+official('/kurumsal','OtoTR’yi Tanıyın','store','secondary');break;
+  content.innerHTML='<img class="partner-photo" src="'+files+'assets/nilufer.webp" alt="OtoTR şube konsepti"><p>İkinci el araç alımında kaporta, motor, mekanik ve güvenlik kontrollerini yapıyor, ölçümleri ve bulguları tek bir dijital raporda topluyoruz. Nilüfer, İnegöl ve Gebze şubelerimizde aynı rapor düzenini kullanıyoruz.</p>'+official('/kurumsal','OtoTR’yi Tanıyın','store','secondary');break;
  default:return
  }
  if(!panel.open)panel.showModal();
@@ -282,7 +288,8 @@ function setDock(branch){
  maps.href=branch?.map||(state.path?base+'subeler/':'#subeler');
  maps.target=branch?'_blank':'_self';
  maps.setAttribute('aria-label',branch?label+' yol tarifi':'Konum için şube seçin');
- $('.docklabel',d).textContent=branch?branch.town+' Ara':'Ara';
+ $('.docklabel',d).textContent='Ara';
+ call.title=label+' · '+number;chat.title=label+' · WhatsApp';
 }
 function populate(rows){
  records=rows;
@@ -291,7 +298,7 @@ function populate(rows){
  const visibleBranch=branches.find(b=>b.id===branchId);
  branchId=visibleBranch?.id||branches[0]?.id;if(distances&&branches.some(b=>!(b.id in distances)))distances=null;
  if(branchList)renderBranches();
- if(!state.branch&&state.path!=='subeler'&&!marked&&(!branchList||!$('#branch-filter').value))setDock();
+ if(branchInfo?.hidden||(!state.branch&&state.path!=='subeler'&&!marked&&(!branchList||!branchFilter.value)))setDock();
  else setDock(branches.find(b=>b.id===branchId));
  for(const place of $$('.lineup'))place.innerHTML=lineup(rows.filter(x=>!place.dataset.city||slug(x.details.city)===place.dataset.city),base,known);
  const latest=$('#news');
@@ -305,7 +312,7 @@ function populate(rows){
   const rec=rows.find(x=>x.slug===key&&x.kind===kind);
   if(rec){
    if(rec.body){
-    dest.innerHTML=detail(rec,records,base,known);
+    dest.innerHTML=detail(rec,records,base,known,files);
     dest.dataset.updated=rec.updated_at;
     document.title=rec.details.seoTitle || rec.title+' | OtoTR Ekspertiz';
     $('meta[name="description"]').content=rec.details.seoDescription||rec.summary;

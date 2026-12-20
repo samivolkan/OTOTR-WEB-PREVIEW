@@ -31,12 +31,12 @@ export function contact(b){
  <div><a href="${h(d.mapsUrl)}" target="_blank" rel="noopener noreferrer">Yol Tarifi</a>
  <a href="${wa(d.whatsapp)}" target="_blank" rel="noopener noreferrer">WhatsApp</a></div></aside>`
 }
-export function detail(x,rows,base,known){
+export function detail(x,rows,base,known,files=base){
  const d=x.details,isBranch=x.kind==='branch',b=isBranch?x:rows.find(i=>i.kind==='branch'&&i.slug===x.scope);
  const local=rows.filter(i=>i.kind==='blog'&&i.scope===x.scope&&i.slug!==x.slug);
  const links=local.concat(rows.filter(i=>i.kind==='blog'&&!i.scope&&i.slug!==x.slug&&!local.includes(i))).slice(0,3);
  const other=b&&!isBranch?`<a class="text-action" href="${href(b,base,known)}">${h(b.title)}</a>`:'';
- const img=isBranch&&x.slug==='bursa-nilufer-oto-ekspertiz'&&d.image?.endsWith('710f1a3e-5412-44b0-890d-eadbd7457887.webp')?base+'assets/nilufer.webp':d.image;
+ const img=isBranch&&x.slug==='bursa-nilufer-oto-ekspertiz'&&d.image?.endsWith('710f1a3e-5412-44b0-890d-eadbd7457887.webp')?files+'assets/nilufer.webp':d.image;
  const stamp=d.publishAt?d.publishAt+':00+03:00':x.updated_at;
  const date=stamp?new Date(stamp).toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric',timeZone:'Europe/Istanbul'}):'';
  return `<div class="wrap inside"><div class="crumb"><a href="${base||'./'}">Ana Sayfa</a> / <a href="${base}${isBranch?'subeler':'blog'}/">${isBranch?'Şubeler':'Blog'}</a>${isBranch&&known.has(route(x))?' / <a href="'+base+slug(d.city)+'/oto-ekspertiz/">'+h(d.city)+'</a>':''}</div>

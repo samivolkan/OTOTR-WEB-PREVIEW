@@ -1,3 +1,4 @@
+import {variants} from './kiyi.mjs';
 import fs from 'node:fs';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import path from 'node:path';
@@ -44,10 +45,10 @@ const frontNews=`<section class="wrap block headlines"><div class="section-top">
 const pricing=`<div class="package-overview">${[['Temel','6.500','Kaporta ve boya, motor, mekanik ve OBD taraması'],['Uzman','7.500','Fren, süspansiyon, airbag ve kilometre kontrolü'],['Dolu Dolu','12.500','Motor aşınma, mor ışık, duman testi ve Tramer 360'],['360 Güvence','17.500','Uygun araçlar için 7 gün veya 1.000 km geri alım güvencesi']].map(([t,p,d])=>`<div><b>${t} · ${p} TL</b><p>${d}</p></div>`).join('')}</div>`;
 const home=core.replace('<div class="location-layout">',placeList.replace('lineup wrap','lineup')+'<div class="location-layout">').replace('<section id="franchise"',frontNews+'<section id="franchise"');
 const phoneBar=`<nav class="dock" aria-label="Hızlı iletişim">
+ <button data-panel="book"><i data-i="calendar"></i>Randevu</button>
+ <a class="drive" href="subeler/" rel="noopener noreferrer"><i data-i="pin"></i>Yol Tarifi</a>
  <a class="dial" href="tel:+905527415143"><i data-i="phone"></i><span class="docklabel">Ara</span></a>
  <a class="chat" href="https://wa.me/905527415143" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M21.5 11.8A9.4 9.4 0 0 1 7.7 20L2 21.5l1.5-5.4a9.4 9.4 0 1 1 18-4.3Z"/><path fill="currentColor" stroke="none" d="M8.7 6.9c-.4 0-.7.1-1 .5-.5.5-1 1.2-1 2.3 0 1.1.8 2.7 2.8 4.7 1.8 1.7 4.2 2.8 5.4 2.4 1.2-.3 2.1-1.2 2.1-2.2 0-.3-.1-.4-.4-.6l-2-1c-.3-.1-.5-.1-.7.2l-.9 1.1c-.2.3-.5.2-.7.1a8.5 8.5 0 0 1-3.1-2.9c-.2-.3-.1-.5.1-.7l.7-.9c.1-.1.2-.4 0-.7l-.8-1.9c-.1-.3-.2-.4-.5-.4Z"/></svg>WhatsApp</a>
- <a class="drive" href="subeler/" rel="noopener noreferrer"><i data-i="pin"></i>Yol Tarifi</a>
- <button data-panel="book"><i data-i="calendar"></i>Randevu</button>
 </nav>`;
 const urls=new Set();
 function generate(routePath,t,desc,main,extra={}){
@@ -90,7 +91,14 @@ ${crumb?'<script type="application/ld+json">'+ld(crumb)+'</script>':''}
 <body id="anasayfa" data-root="${base}" data-view="${routePath?'inside':'home'}">
 ${nav}<main id="icerik">${patch(main)}</main>${patch(bar)}${foot}
 <script id="public-data" type="application/json">${ld(state)}</script></body></html>`;
- put((routePath?routePath+'/':'')+'index.html',page);urls.add(routePath)
+ const file=(routePath?routePath+'/':'')+'index.html';
+ if(production)put(file,page);
+ else{
+  const {classic,coast}=variants(page,base,routePath);
+  put(file,classic);
+  put('kiyi/'+file,coast);
+ }
+ urls.add(routePath)
 }
 generate('','OtoTR Oto Ekspertiz | Paketler, Randevu ve Online Rapor','OtoTR oto ekspertiz paketlerini ve fiyatlarını karşılaştırın. Şubenizden randevu alın, raporunuza QR kodla erişin veya franchise başvurusu yapın.',home.replace('Tarafsız Rapor.<br>', '<span class="sr-only">OtoTR Oto Ekspertiz. </span>Tarafsız Rapor.<br>').replace('aria-label="Paket seçin" role="group"></div>', 'aria-label="Paket seçin" role="group">'+pricing+'</div>'));
 for(const x of items)generate(route(x),x.details.seoTitle||x.title+' | OtoTR Ekspertiz',x.details.seoDescription||x.summary,`<div id="publication" data-updated="${x.updated_at}">${detail(x,items,'',known)}</div>`,{record:x});
@@ -128,8 +136,10 @@ put('robots.txt',production?'User-agent: *\nAllow: /\nDisallow: /yonetim/\nSitem
 // Only remove generated pages previously listed by this builder. Keep unrelated assets and source.
 for(const key of retired(priorRoutes)){
  if(urls.has(key)||!/^([a-z0-9-]+\/){1,2}[a-z0-9-]+$/.test(key))continue;
- const old=path.resolve(out,key,'index.html');
- if(fs.existsSync(old)&&fs.readFileSync(old,'utf8').includes('id="public-data"'))fs.unlinkSync(old);
+ for(const folder of ['','kiyi']){
+  const old=path.resolve(out,folder,key,'index.html');
+  if(fs.existsSync(old)&&fs.readFileSync(old,'utf8').includes('id="public-data"'))fs.unlinkSync(old);
+ }
 }
 if(live)fs.writeFileSync(path.join(src,'data/baseline.json'),JSON.stringify(items,null,2)+'\n');
 console.log('HTML',urls.size,'Canonical inventory',unique.length,production?'production':'preview / noindex');
