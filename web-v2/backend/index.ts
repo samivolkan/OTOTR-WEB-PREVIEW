@@ -1,5 +1,5 @@
 import {createClient} from 'npm:@supabase/supabase-js@2.57.4';
-import {central,cleanPage,publicRows} from './rules.mjs';
+import {central,cleanPage,publicRows,pagePath} from './rules.mjs';
 const db=createClient(Deno.env.get('SUPABASE_URL')!,Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,{auth:{persistSession:false,autoRefreshToken:false}});
 const origins=['https://samivolkan.github.io','https://ototr-ekspertiz.samivolkan.chatgpt.site','https://ototr.com','https://www.ototr.com','http://127.0.0.1:4173'];
 const fields='id,kind,slug,title,summary,body,details,scope,status,revision,created_at,updated_at';
@@ -59,6 +59,21 @@ Deno.serve(async req=>{
   }
   let record;
   try{record=cleanPage(input,actor,branches,current)}catch(e){return refuse((e as Error).message)}
+  if(record.status==='published'&&record.kind==='branch'){
+   const route=pagePath(record.details);
+   if(route.split('/').some(part=>!part||part.length>80))return refuse('İl ve ilçe adı geçersiz.');
+   const {data:offices,error}=await entries().select('id,details').eq('kind','branch').eq('status','published');
+   if(error)throw error;
+   for(const office of offices||[]){
+    if(office.id===current?.id&&pagePath(office.details)!==route)return refuse('Yayındaki şubenin adres yolu değişiyor. Önce yönlendirmeyi ve eski yayını kontrol edin.');
+    if(office.id!==current?.id&&pagePath(office.details)===route)return refuse('Bu il ve ilçe adresinde başka bir şube yayında.');
+   }
+  }
+  if(record.kind==='blog'&&record.scope&&record.status==='published'){
+   const {data:office,error}=await entries().select('id').eq('kind','branch').eq('scope',record.scope).eq('status','published').maybeSingle();
+   if(error)throw error;
+   if(!office)return refuse('Yazıyı yayımlamak için önce şube profilini yayımlayın.');
+  }
   const q=current?entries().update({...record,revision:current.revision+1,updated_at:new Date().toISOString()}).eq('id',current.id).eq('revision',current.revision):entries().insert(record);
   const {data:item,error}=await q.select(fields).maybeSingle();
   if(error?.code==='23505')return refuse('Sayfa adresi, şube veya randevu numarası başka kayıtta kullanılıyor.',409);

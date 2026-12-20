@@ -25,7 +25,8 @@ export function cards(posts,base,known){
 export function contact(b){
  const d=b.details;
  return `<aside class="office"><span class="kicker">${h(d.district)} ŞUBESİ</span><h2>Şubeye ulaşın</h2><p>${h(d.address)}</p><a class="num" href="${phone(d.phone)}">${h(d.phone)}</a>
- <dl><dt>Hafta içi</dt><dd>${h(d.weekdays)}</dd><dt>Cumartesi</dt><dd>${h(d.saturday)}</dd><dt>Pazar</dt><dd>${h(d.sunday)}</dd></dl>
+ ${d.secondPhone?'<a class="num" href="'+phone(d.secondPhone)+'">'+h(d.secondPhone)+'</a>':''}
+ <dl><dt>Hafta içi</dt><dd>${h(d.weekdays)}</dd><dt>Cumartesi</dt><dd>${h(d.saturday)}</dd><dt>Pazar</dt><dd>${h(d.sunday)}</dd></dl>${d.notice?'<p><strong>'+h(d.notice)+'</strong></p>':''}
  <button class="btn primary" data-panel="book" data-location="${+d.bookingId}">Randevu Al</button>
  <div><a href="${h(d.mapsUrl)}" target="_blank" rel="noopener noreferrer">Yol Tarifi</a>
  <a href="${wa(d.whatsapp)}" target="_blank" rel="noopener noreferrer">WhatsApp</a></div></aside>`
@@ -36,7 +37,8 @@ export function detail(x,rows,base,known){
  const links=local.concat(rows.filter(i=>i.kind==='blog'&&!i.scope&&i.slug!==x.slug&&!local.includes(i))).slice(0,3);
  const other=b&&!isBranch?`<a class="text-action" href="${href(b,base,known)}">${h(b.title)}</a>`:'';
  const img=isBranch&&x.slug==='bursa-nilufer-oto-ekspertiz'&&d.image?.endsWith('710f1a3e-5412-44b0-890d-eadbd7457887.webp')?base+'assets/nilufer.webp':d.image;
- const date=x.updated_at?new Date(x.updated_at).toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric',timeZone:'Europe/Istanbul'}):'';
+ const stamp=d.publishAt?d.publishAt+':00+03:00':x.updated_at;
+ const date=stamp?new Date(stamp).toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric',timeZone:'Europe/Istanbul'}):'';
  return `<div class="wrap inside"><div class="crumb"><a href="${base||'./'}">Ana Sayfa</a> / <a href="${base}${isBranch?'subeler':'blog'}/">${isBranch?'Şubeler':'Blog'}</a>${isBranch&&known.has(route(x))?' / <a href="'+base+slug(d.city)+'/oto-ekspertiz/">'+h(d.city)+'</a>':''}</div>
  <div class="info-layout"><article class="article">
  <div class="kicker"><span class="stripes"></span>${isBranch?'OtoTR Ekspertiz':h(d.category)}</div>
@@ -44,6 +46,8 @@ export function detail(x,rows,base,known){
  <p class="intro">${h(d.intro||x.summary)}</p>${figure(img,d.alt)}${paragraphs(x.body)}
  ${d.contentImage?figure(d.contentImage,d.caption)+'<p class="subnote">'+h(d.caption)+'</p>':''}
  ${d.services?'<h2>Kontrol kapsamı</h2><p>'+h(d.services)+'</p>':''}
+ ${d.facilities?'<h2>Şube olanakları</h2>'+paragraphs(d.facilities):''}
+ ${d.gallery?'<div class="photos">'+d.gallery.split('\n').filter(s=>s.includes('|')).map(row=>figure(...row.split('|').map(s=>s.trim()))).join('')+'</div>':''}
  ${d.transport?'<h2>Ulaşım</h2>'+paragraphs(d.transport):''}
  ${pairs(d.regions).map(([area,time,how])=>'<h3>'+area+'</h3><p>'+[time,how].filter(Boolean).join(' · ')+'</p>').join('')}
  ${questions(d)}<div class="morelinks">${other}<a href="${base}paketler/">Paketleri karşılaştırın</a><a href="${base}rapor-sorgula/">Raporunuza ulaşın</a></div>
@@ -52,7 +56,8 @@ export function detail(x,rows,base,known){
 }
 export function schema(x,origin){
  const d=x.details,url=origin+route(x),image=d.shareImage||d.image||undefined;
- const value=x.kind==='blog'?{'@type':'BlogPosting',headline:x.title,author:{'@type':'Organization',name:d.author},publisher:{'@type':'Organization',name:'OtoTR Ekspertiz'},dateModified:x.updated_at,datePublished:x.created_at,mainEntityOfPage:url}
+ const published=d.publishAt?d.publishAt+':00+03:00':x.created_at;
+ const value=x.kind==='blog'?{'@type':'BlogPosting',headline:x.title,author:{'@type':'Organization',name:d.author},publisher:{'@type':'Organization',name:'OtoTR Ekspertiz'},dateModified:Date.parse(published)>Date.parse(x.updated_at)?published:x.updated_at,datePublished:published,mainEntityOfPage:url}
  :{'@type':'AutomotiveBusiness',name:'OtoTR Ekspertiz '+d.city+' '+d.district,telephone:'+'+mobile(d.phone),address:{'@type':'PostalAddress',streetAddress:d.address,addressLocality:d.district,addressRegion:d.city,addressCountry:'TR'},geo:{'@type':'GeoCoordinates',latitude:+d.lat,longitude:+d.lon},hasMap:d.mapsUrl,openingHoursSpecification:[[d.weekdays,['Monday','Tuesday','Wednesday','Thursday','Friday']],[d.saturday,['Saturday']],[d.sunday,['Sunday']]].filter(([time])=>time!=='Kapalı').map(([time,dayOfWeek])=>({'@type':'OpeningHoursSpecification',dayOfWeek,opens:time.split('-')[0],closes:time.split('-')[1]}))};
  return {'@context':'https://schema.org',...value,url,description:x.summary,image};
 }

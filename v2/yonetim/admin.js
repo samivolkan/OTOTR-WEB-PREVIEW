@@ -12,8 +12,8 @@ const labels = {published:'Yayında',draft:'Taslak',missing:'Eksik',archived:'Ar
 const roles = {CEO:'CEO',GENERAL_MANAGER:'Genel Müdür',OPERATIONS:'Operasyon',BRANCH_MANAGER:'Şube Müdürü'};
 const about = ['title','slug','summary','body'];
 const shared = ['questions','shareImage','image','alt','seoTitle','seoDescription'];
-const profile = ['city','district','address','phone','whatsapp','mapsUrl','lat','lon','weekdays','saturday','sunday','bookingId','services','transport','intro','regions'];
-const writing = ['author','category','contentImage','caption'];
+const profile = ['city','district','address','phone','whatsapp','mapsUrl','lat','lon','weekdays','saturday','sunday','bookingId','services','transport','intro','regions','secondPhone','notice','facilities','gallery'];
+const writing = ['author','category','contentImage','caption','publishAt'];
 const longDate = new Intl.DateTimeFormat('tr-TR',{dateStyle:'medium',timeZone:'Europe/Istanbul'});
 let data = null, item = null, view = 'branch', demo = false, dirty = false, busy = false, customSlug = false;
 let sessionOwner = '', epoch = 0, counter = 1, currentRows = [], expiration;
@@ -31,7 +31,8 @@ const tag = (name,text,cls) => {
 const note = (id,message,error=false) => {
   const e=$(id); e.textContent=message; e.hidden=!message; e.classList.toggle('error',error);
 };
-const statusTag = status => tag('span',labels[status] || 'Bilinmiyor','state '+(Object.hasOwn(labels,status)?status:''));
+const scheduled=r=>r.status==='published'&&r.details?.publishAt&&Date.parse(r.details.publishAt+':00+03:00')>Date.now();
+const statusTag = status => tag('span',status==='scheduled'?'Planlandı':labels[status] || 'Bilinmiyor','state '+(Object.hasOwn(labels,status)?status:''));
 const setBusy = val => {
   busy = val;
   for(const id of ['connect','try','refresh','new','logout','save','publish','archive','back','preview'])$(id).disabled=val;
@@ -148,7 +149,7 @@ function showList(message=''){
 }
 function render(){
   if(!data)return;
-  const {profiles,blogs}=entries(),published=r=>r.status==='published'&&(!r.scope||isActive(branch(r.scope)));
+  const {profiles,blogs}=entries(),published=r=>r.status==='published'&&!scheduled(r)&&(!r.scope||(isActive(branch(r.scope))&&(r.kind==='branch'||profiles.some(b=>b.scope===r.scope&&b.status==='published'))));
   $('publishedCount').textContent=profiles.filter(published).length+' / '+profiles.length;
   $('missingCount').textContent=profiles.filter(x=>x.status==='missing').length;
   $('blogCount').textContent=blogs.filter(published).length;
@@ -170,16 +171,17 @@ function render(){
     const row=tag('article',null,'row'),name=tag('div',null,'record'),actions=tag('div',null,'buttons');
     const b=branch(r.scope),d=r.details||{},active=!r.scope||isActive(b);
     const caption=local?[b?.city||d.city,b?.district||d.district,d.phone].filter(Boolean):[r.scope?place(b):'Genel merkez',d.category,d.featured?'Öne çıkan':''].filter(Boolean);
+    if(scheduled(r))caption.push(r.details.publishAt.replace('T',' ')+' TSİ');
     if(!active)caption.push('Pasif şube');
     name.append(tag('h3',r.title||place(b)),tag('p',caption.join(' · ')));
     const dt=new Date(r.updated_at);
     const stamp=tag('span',!r.updated_at||isNaN(dt.getTime())?'':longDate.format(dt),'stamp');
-    if(!demo&&r.status==='published'&&active){
+    if(!demo&&published(r)){
       const a=tag('a','Sayfayı aç','link');a.href='../yayin/?tur='+view+'&slug='+encodeURIComponent(r.slug);a.target='_blank';a.rel='noopener noreferrer';actions.append(a);
     }
     const edit=tag('button',!canEdit(r)?'İncele':r.status==='missing'?'Bilgileri gir':'Düzenle','btn small');
     edit.dataset.index=String(i);edit.setAttribute('aria-label',(r.title||place(b))+' · '+edit.textContent);actions.append(edit);
-    row.append(name,statusTag(r.status),stamp,actions);rows.append(row);
+    row.append(name,statusTag(scheduled(r)?'scheduled':r.status),stamp,actions);rows.append(row);
   }
   $('hint').textContent=local?'ERP’de eklenen şubeler burada görünür. Eksik kaydı açıp bilgileri tamamlayın. Yalnızca aktif ve yayımlanan şubeler sitede yer alır.':'Genel merkez yazıları ve şubeye özel yazılar, seçilen yayın yerinde görüntülenir.';
 }
@@ -192,7 +194,7 @@ function edit(r){
   $('list').hidden=true;$('editor').hidden=false;note('message','');
   $('kind').textContent=local?'Şube profili':'Blog yazısı';
   $('editTitle').textContent=local?place(branch(r.scope)):(r.id?'Yazıyı düzenle':'Yeni blog yazısı');
-  $('current-status').replaceChildren(statusTag(r.status));
+  $('current-status').replaceChildren(statusTag(scheduled(r)?'scheduled':r.status));
   $('blog-fields').hidden=local;$('branch-fields').hidden=!local;
   scopeOptions($('scope'),false,r.kind);
   if(r.scope&&!branch(r.scope))$('scope').add(new Option('Pasif şube',r.scope));
@@ -201,7 +203,7 @@ function edit(r){
   for(const k of about)field(k).value=r[k]||'';
   field('slug').readOnly=!!r.id&&r.status!=='draft';
   for(const k of [...shared,...(local?profile:writing)])field(k).value=r.details?.[k]||'';
-  field('featured').checked=!!r.details?.featured;
+  field('featured').checked=!!r.details?.featured;field('noindex').checked=!!r.details?.noindex;
   for(const fs of form.querySelectorAll('fieldset'))fs.disabled=readOnly();
   $('archive').hidden=manager()||!r.id||r.status==='archived';
   $('publish').hidden=manager();$('save').hidden=readOnly();
@@ -217,12 +219,13 @@ function read(){
   if(item.id){value.id=item.id;value.revision=item.revision}
   for(const k of about)value[k]=field(k).value.trim();
   for(const k of [...shared,...(local?profile:writing)])value.details[k]=field(k).value.trim();
+  value.details.noindex=field('noindex').checked;
   if(!local)value.details.featured=field('featured').checked;
   else for(const k of ['lat','lon'])value.details[k]=value.details[k].replace(',','.');
   return value;
 }
 function allowedImage(url){
-  try{const u=new URL(url);return ['https://ototr.com','https://www.ototr.com'].includes(u.origin)&&!u.username&&!u.password&&u.pathname.length>1}
+  try{const u=new URL(url);return /^https:\/\/(www\.)?ototr\.com\/(?:uploads|assets)\/[a-z0-9_.\/%-]+\.(?:webp|avif|png|jpe?g)(?:\?v=\d+)?$/i.test(u.href)}
   catch{return false}
 }
 function allowedMap(url){
@@ -235,7 +238,7 @@ function checks(v){
   const d=v.details,local=v.kind==='branch',scope=branch(v.scope);
   const common=[
     ['title',v.title.length>=3&&v.title.length<=160,'Başlık 3–160 karakter olmalı.'],
-    ['slug',/^[a-z0-9]+(-[a-z0-9]+)*$/.test(v.slug)&&v.slug.length<=96,'Kısa ad için küçük Latin harfleri, rakam ve tire kullanın.'],
+    ['slug',/^[a-z0-9]+(-[a-z0-9]+)*$/.test(v.slug)&&v.slug.length>=2&&v.slug.length<=96,'Kısa ad için küçük Latin harfleri, rakam ve tire kullanın.'],
     ['slug',!data.items.some(r=>r.kind===v.kind&&r.id!==v.id&&r.slug===v.slug),'Bu kısa ad başka bir kayıtta kullanılıyor.'],
     ['scope',(!local&&!v.scope&&!manager())||!!scope,'Geçerli bir yayın yeri seçin.'],
     ['image',!d.image||allowedImage(d.image),'OtoTR üzerinde bir HTTPS fotoğrafı kullanın.']
@@ -250,16 +253,19 @@ function checks(v){
     ['summary',v.summary.length>=30&&v.summary.length<=350,'Özet 30–350 karakter olmalı.'],
     ['body',v.body.length>=100&&v.body.length<=30000,'Ana metin 100–30.000 karakter olmalı.'],
     ['scope',!v.scope||isActive(scope),'Pasif şubeye yayın yapılamaz.'],
-    ['alt',!d.image||d.alt.length>0,'Fotoğrafın açıklamasını yazın.']
+    ['alt',!d.image||d.alt.length>2,'Fotoğrafın açıklamasını yazın.']
   ];
+  if(!local&&v.scope)publish.push(['scope',data.items.some(x=>x.kind==='branch'&&x.scope===v.scope&&x.status==='published'),'Yazıyı yayımlamak için önce şube profilini yayımlayın.']);
   if(local)publish.push(
+    ['secondPhone',!d.secondPhone||phoneOK(d.secondPhone),'İkinci telefon numarasını kontrol edin.'],
+    ['gallery',!d.gallery||(linesOK(d.gallery,2)&&d.gallery.split('\n').filter(txt).length<=6&&d.gallery.split('\n').filter(txt).every(l=>allowedImage(txt(l.split('|')[0]))&&txt(l.split('|')[1]).length>=3)),'Galeri için en çok altı satıra geçerli görsel adresi | açıklama yazın.'],
     ['city',d.city.length>=2,'İl bilgisini girin.'],['district',d.district.length>=2,'İlçeyi girin.'],
-    ['address',d.address.length>=5,'Açık adresi tamamlayın.'],
+    ['address',d.address.length>=8,'Açık adresi tamamlayın.'],
     ['phone',phoneOK(d.phone),'Şube telefonunu kontrol edin.'],
     ['whatsapp',phoneOK(d.whatsapp),'WhatsApp numarasını kontrol edin.'],
     ['mapsUrl',allowedMap(d.mapsUrl),'Geçerli Google Haritalar bağlantısını girin.'],
-    ['lat',/^-?\d+(\.\d+)?$/.test(d.lat)&&Math.abs(+d.lat)<=90,'Geçerli enlem girin.'],
-    ['lon',/^-?\d+(\.\d+)?$/.test(d.lon)&&Math.abs(+d.lon)<=180,'Geçerli boylam girin.'],
+    ['lat',/^-?\d+(\.\d+)?$/.test(d.lat)&&+d.lat>=35&&+d.lat<=43,'Geçerli enlem girin.'],
+    ['lon',/^-?\d+(\.\d+)?$/.test(d.lon)&&+d.lon>=25&&+d.lon<=46,'Geçerli boylam girin.'],
     ['weekdays',timeOK(d.weekdays),'Hafta içi saatlerini kontrol edin.'],
     ['saturday',timeOK(d.saturday),'Cumartesi saatlerini kontrol edin.'],
     ['sunday',timeOK(d.sunday),'Pazar saatlerini kontrol edin.'],
@@ -269,8 +275,8 @@ function checks(v){
 }
 function inspect(){
   const v=read(),d=v.details;
-  const title=d.seoTitle||v.title,description=d.seoDescription||v.summary;
-  const path=v.kind==='branch'?'/'+(slug(d.city)||'il')+'/'+(slug(d.district)||'ilce')+'/oto-ekspertiz/':'/blog/'+(v.slug||'yazi-adi')+'/';
+  const title=d.seoTitle||(v.title?v.title+' | OtoTR Ekspertiz':''),description=d.seoDescription||v.summary;
+  const path=v.kind==='branch'?'/'+(slug(d.city)||'il')+'/'+(slug(d.district)||'ilce')+'/oto-ekspertiz':'/blog/'+(v.slug||'yazi-adi');
   $('route').textContent='Hedef adres · ototr.com'+path;
   $('summary-count').textContent=v.summary.length+' / 350 karakter · Yayın için en az 30';
   $('body-count').textContent=v.body.length.toLocaleString('tr-TR')+' / 30.000 karakter · Yayın için en az 100';
@@ -304,6 +310,7 @@ function preview(){
   };
   add('p',v.scope?place(branch(v.scope)):'Genel merkez','label');
   add('h2',v.title||'Başlıksız içerik');add('p',v.summary,'summary');
+  if(d.publishAt)add('p','Planlanan yayın · '+d.publishAt.replace('T',' ')+' TSİ','note');
   if(d.author||d.category)add('p',[d.author,d.category].filter(Boolean).join(' · '),'note');
   pic(d.image,d.alt);
   if(d.intro)add('p',d.intro);
@@ -316,8 +323,9 @@ function preview(){
   if(v.kind==='branch'){
     add('h3','Şube bilgileri');
     if(d.address)add('p',d.address);
-    for(const [name,key] of [['Telefon','phone'],['WhatsApp','whatsapp'],['Hafta içi','weekdays'],['Cumartesi','saturday'],['Pazar','sunday'],['Hizmetler','services'],['Ulaşım','transport']])
+    for(const [name,key] of [['Telefon','phone'],['İkinci telefon','secondPhone'],['Duyuru','notice'],['Olanaklar','facilities'],['WhatsApp','whatsapp'],['Hafta içi','weekdays'],['Cumartesi','saturday'],['Pazar','sunday'],['Hizmetler','services'],['Ulaşım','transport']])
       if(d[key])add('p',name+' · '+d[key]);
+    if(d.gallery)for(const line of d.gallery.split('\n').filter(txt))pic(...line.split('|').map(txt));
     if(d.regions)for(const line of d.regions.split('\n').filter(Boolean))add('p',line.split('|').map(txt).join(' · '));
   }
   if(d.questions){add('h3','Sık sorulan sorular');for(const line of d.questions.split('\n').filter(Boolean)){
@@ -348,7 +356,7 @@ async function save(status){
     if(index<0)data.items.unshift(next);else data.items[index]=next;
     view=next.kind;$('status').value='';$('query').value='';$('scope-filter').value='*';
     showList(demo?'Deneme kaydı güncellendi. Değişiklik bu sekmeyle sınırlı.':
-      status==='published'?'Yayın kaydedildi. Sayfayı liste üzerinden açabilirsiniz.':status==='archived'?'Kayıt arşivlendi.':'Taslak kaydedildi.');
+      scheduled(next)?'Yayın planlandı. Yazı, seçtiğiniz saatte erişime açılır.':status==='published'?'Yayın kaydedildi. Sayfayı liste üzerinden açabilirsiniz.':status==='archived'?'Kayıt arşivlendi.':'Taslak kaydedildi.');
   }catch(e){if(epoch===ticket)note('change',e.message,true)}
   finally{if(epoch===ticket)setBusy(false)}
 }

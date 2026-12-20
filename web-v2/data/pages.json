@@ -83,7 +83,7 @@
       },
       {
         "title": "Barındırma ve harici hizmetler",
-        "body": "GitHub Pages üzerindeki test sayfalarında GitHub, güvenlik amacıyla ziyaretçilerin IP adreslerini kaydeder. Harita, sosyal medya ve mesajlaşma bağlantılarını açtığınızda bu hizmetlerin gizlilik politikaları da geçerlidir. ototr.com’daki formlar için OtoTR’nin güncel aydınlatma metnini inceleyin."
+        "body": "Güncel şube ve yazı listesi, sayfa açıldığında Supabase üzerinde çalışan OtoTR yayın servisinden alınır. Bu bağlantı sırasında IP adresi gibi teknik bilgiler sunucuya iletilir. İstekle birlikte konumunuz, QR fotoğrafınız veya rapor bağlantınız gönderilmez.\n\nGitHub Pages üzerindeki test sayfalarında GitHub, güvenlik amacıyla ziyaretçilerin IP adreslerini kaydeder. Harita, sosyal medya ve mesajlaşma bağlantılarını açtığınızda bu hizmetlerin gizlilik politikaları da geçerlidir. ototr.com’daki formlar için OtoTR’nin güncel aydınlatma metnini inceleyin."
       },
       {
         "title": "Veri güvenliği ve başvuru",

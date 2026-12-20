@@ -89,3 +89,6 @@ body[data-view=inside] main{min-height:64vh}
  .info-layout:has(aside .num) article{margin-top:25px}
 }
 @media (max-width:365px){.dock a,.dock button{font-size:.75rem}.shortcut img{width:52%}}
+
+.photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin:24px 0}
+.photos figure{margin:0}.photos img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}

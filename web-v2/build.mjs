@@ -1,24 +1,32 @@
 import fs from 'node:fs';
-import {fileURLToPath} from 'node:url';
+import {fileURLToPath,pathToFileURL} from 'node:url';
 import path from 'node:path';
 const src=path.dirname(fileURLToPath(import.meta.url));
 const out=path.resolve(src,fs.existsSync(path.join(src,'../dist/ui.js'))?'../dist':'../v2');
 const get=p=>fs.readFileSync(path.join(src,p),'utf8');
 const json=p=>JSON.parse(get(p));
 const put=(name,content)=>{const target=path.resolve(out,name);if(!target.startsWith(out+path.sep))throw Error('Invalid target');fs.mkdirSync(path.dirname(target),{recursive:true});fs.writeFileSync(target,content)};
-const {frontPosts,h,route,slug,detail,schema,cards,lineup,paragraphs}=await import('file://'+out+'/render.js');
+const {frontPosts,h,route,slug,detail,schema,cards,lineup,paragraphs}=await import(pathToFileURL(path.join(out,'render.js')).href);
 const cfg=fs.readFileSync(path.join(out,'config.js'),'utf8');
 const api=cfg.match(/api:"([^"]+)"/)[1];
 const production=process.argv.includes('--production');
 if(production && out.endsWith('/v2'))throw Error('GitHub Pages test dizininde indeksleme açılamaz. Ayrı bir dist dizininde derleyin.');
 const live=production||process.argv.includes('--refresh');
 const items=live?(await (await fetch(api+'/content',{signal:AbortSignal.timeout(45000)})).json()).items:json('data/baseline.json');
+if(!Array.isArray(items))throw Error('Yayın API yanıtı geçersiz.');
 const archive=json('data/archive.json'),corp=json('data/pages.json');
 const origin='https://ototr.com/',art=items.filter(x=>x.kind==='blog'),branches=items.filter(x=>x.kind==='branch');
 if(!branches.length)throw Error('Yayınlanmış şube bulunamadı.');
 const known=new Set(items.map(route));
 if(known.size!==items.length)throw Error('Aynı kalıcı adresi kullanan iki yayın var.');
 const raw=get('design/home.tpl');
+const prev = fs.existsSync(path.join(out,'index.html'))?fs.readFileSync(path.join(out,'index.html'),'utf8'):'';
+const priorRoutes=JSON.parse(prev.match(/<script id="public-data" type="application\/json">([\s\S]*?)<\/script>/)?.[1]||'{}').routes||[];
+function retired(list){
+ const all=new Set(list);
+ for(const key of list)if(key.endsWith('/oto-ekspertiz'))all.add(key.split('/')[0]+'/oto-ekspertiz');
+ return all;
+}
 const top=raw.split('<body id="anasayfa">')[1].split('<main id="icerik">')[0];
 const bottom=raw.slice(raw.indexOf('<footer'),raw.indexOf('</body>'));
 const core=raw.split('<main id="icerik">')[1].split('</main>')[0];
@@ -57,9 +65,9 @@ function generate(routePath,t,desc,main,extra={}){
  }
  const canonical=origin+routePath;
  const record=extra.record;
- const state={path:routePath,routes:[...known],items:items.map(i=>i.kind==='branch'?{...i,body:''}:{...i,body:'',details:{author:i.details.author,category:i.details.category,featured:i.details.featured,image:i.details.image,alt:i.details.alt}}),kind:record?.kind,key:record?.slug,branch:record?.scope?Number(branches.find(b=>b.slug===record.scope)?.details.bookingId):null};
+ const state={path:routePath,routes:[...known],items:items.map(i=>i.kind==='branch'?{...i,body:''}:{...i,body:'',details:{noindex:i.details.noindex,author:i.details.author,category:i.details.category,featured:i.details.featured,image:i.details.image,alt:i.details.alt}}),kind:record?.kind,key:record?.slug,branch:record?.scope?Number(branches.find(b=>b.slug===record.scope)?.details.bookingId):null};
  const image=record?.details.shareImage||record?.details.image||'https://ototr.com/uploads/kokpit/content/0eb62461-7a6e-4644-84f2-64d7fefe2a64.webp';
- const noindex=!production||routePath==='yayin';
+ const noindex=!production||routePath==='yayin'||record?.details.noindex===true;
  const graph=record?schema(record,origin):routePath?{'@context':'https://schema.org','@type':routePath==='blog'?'CollectionPage':routePath==='iletisim'?'ContactPage':routePath==='kurumsal'?'AboutPage':'WebPage',name:t,description:desc,url:canonical,publisher:{'@id':origin+'#ototr'}}:baseTags;
  const crumb=routePath?{'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Ana Sayfa',item:origin},{'@type':'ListItem',position:2,name:t,item:canonical}]}:null;
  const bar=record?.scope?phoneBar.replace('tel:+905527415143','tel:+90'+branches.find(b=>b.slug===record.scope).details.phone.replace(/[^0-9]/g,'').slice(-10)).replace('wa.me/905527415143','wa.me/90'+branches.find(b=>b.slug===record.scope).details.whatsapp.replace(/[^0-9]/g,'').slice(-10)).replace('href="subeler/"','href="'+h(branches.find(b=>b.slug===record.scope).details.mapsUrl)+'"'):phoneBar;
@@ -111,10 +119,18 @@ for(const [p,t,desc,action] of [
  ['rapor-sorgula','Online ekspertiz raporu','Raporunuzu kişisel bağlantınız veya QR kodunuzla açın. Plaka ve rapor numarası ile yalnızca teknik özeti doğrulayabilirsiniz.',primary('report','Online Rapor')],
  ['iletisim','OtoTR iletişim','Randevu ve rapor desteği için şubenize, öneri ve şikâyetleriniz için genel merkeze ulaşın. Hafta içi 08.30–18.30 arasında bize ulaşabilirsiniz.','<a href="tel:+905527415143" class="btn primary">0552 741 51 43</a><a href="https://wa.me/905527415143" class="btn secondary">WhatsApp</a><a href="mailto:info@ototr.com">info@ototr.com</a><a href="https://ototr.com/iletisim">Öneri ve şikâyet formu</a>']
 ])generate(p,t+' | OtoTR',desc,title(t,desc)+'<div class="wrap morelinks cities">'+action+'</div>'+placeList+'<div class="wrap morelinks cities"><a href="subeler/">Tüm şubeler</a><a href="paketler/">Paketler</a></div>');
-const canonicalList=[...urls].filter(p=>p!=='yayin').map(p=>origin+p).concat(archive.map(p=>p.source));
+const privateRoutes=new Set(items.filter(x=>x.details.noindex).map(route));
+const canonicalList=[...urls].filter(p=>p!=='yayin'&&!privateRoutes.has(p)).map(p=>origin+p).concat(archive.map(p=>p.source));
 const unique=[...new Set(canonicalList)];
 const sitemap='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+unique.map(url=>'<url><loc>'+h(url)+'</loc></url>').join('\n')+'</urlset>';
 put(production?'sitemap.xml':'sitemap-production.xml',sitemap);
 put('robots.txt',production?'User-agent: *\nAllow: /\nDisallow: /yonetim/\nSitemap: '+origin+'sitemap.xml\n':'User-agent: *\nAllow: /\n# Review build. Each document explicitly sets noindex.\n');
+// Only remove generated pages previously listed by this builder. Keep unrelated assets and source.
+for(const key of retired(priorRoutes)){
+ if(urls.has(key)||!/^([a-z0-9-]+\/){1,2}[a-z0-9-]+$/.test(key))continue;
+ const old=path.resolve(out,key,'index.html');
+ if(fs.existsSync(old)&&fs.readFileSync(old,'utf8').includes('id="public-data"'))fs.unlinkSync(old);
+}
+if(live)fs.writeFileSync(path.join(src,'data/baseline.json'),JSON.stringify(items,null,2)+'\n');
 console.log('HTML',urls.size,'Canonical inventory',unique.length,production?'production':'preview / noindex');
 

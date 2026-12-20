@@ -13,6 +13,7 @@ const pages = new Map(fs.readdirSync(root,{recursive:true})
   .filter(f=>path.basename(f)===index).map(f=>[f.split(path.sep).join('/'), read(f)]));
 const preview = 'https://example.invalid/repo/v2/';
 const live = 'https://ototr.com/';
+const hiddenRoutes = new Set();
 const titles = new Set(), descriptions = new Set(), canonical = new Set();
 let links=0, schemas=0, branches=0, blog=0;
 const unique = (set,value,file) => {
@@ -50,6 +51,8 @@ for(const [file,html] of pages){
   const urls=Array.from(html.matchAll(/<link rel="canonical" href="([^"]+)"/g),m=>m[1]);
   assert.deepEqual(urls,route==='yayin'?[]:[live+route],file+' canonical');
   if(urls.length)unique(canonical,urls[0],file);
+  const embedded=JSON.parse(html.match(/<script id="public-data" type="application\/json">([\s\S]*?)<\/script>/)[1]);
+  if(embedded.key&&embedded.items.find(x=>x.slug===embedded.key&&x.kind===embedded.kind)?.details.noindex)hiddenRoutes.add(live+route);
   const jsonld=Array.from(html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g),m=>JSON.parse(m[1]));
   assert(jsonld.length>0,file);
   for(const x of jsonld){
@@ -71,7 +74,7 @@ assert(branches && blog && pages.has('yonetim/index.html'));
 const xml=read('sitemap-production.xml');
 const locs=Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g),m=>m[1]);
 const archive=JSON.parse(fs.readFileSync(path.join(src,'data/archive.json'),'utf8'));
-assert.deepEqual(locs.sort(),[...new Set([...canonical,...archive.map(x=>x.source)])].sort());
+assert.deepEqual(locs.sort(),[...new Set([...[...canonical].filter(u=>!hiddenRoutes.has(u)),...archive.map(x=>x.source)])].sort());
 const audit=fs.readFileSync(path.join(src,'SEO.md'),'utf8');
 const originals=Array.from(audit.matchAll(/^\| \[\/[^\]]*\]\((https:\/\/ototr\.com\/[^)]*)\)/gm),m=>m[1]);
 assert(originals.length>=37);
@@ -108,3 +111,11 @@ assert.deepEqual(visible.map(x=>x.scope),['ornek-sube','ornek-sube',null]);
 assert(visible.every(x=>!('id'in x||'revision'in x||'status'in x)));
 assert.deepEqual(publicRows(rows,[]).map(x=>x.scope),[null]);
 console.log('Önizleme, yetki ve görünürlük kontrolleri geçti.');
+
+const waiting={...post,scope:null,details:{...post.details,publishAt:'2027-01-01T11:30',noindex:true}};
+assert.equal(publicRows([waiting],offices,Date.parse('2027-01-01T08:29:59Z')).length,0);
+assert.equal(publicRows([waiting],offices,Date.parse('2027-01-01T08:30:00Z')).length,1);
+assert.equal(check(waiting).details.noindex,true);
+assert.throws(()=>check({...office,details:{...office.details,gallery:'https://example.invalid/photo.webp | Ön görünüm'}}));
+assert.throws(()=>check({...office,details:{...office.details,secondPhone:'0555'}}));
+console.log('Yayın zamanı, arama görünürlüğü ve galeri kontrolleri geçti.');

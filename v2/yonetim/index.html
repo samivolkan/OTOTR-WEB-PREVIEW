@@ -84,9 +84,10 @@
             <fieldset class="panel" id="blog-fields">
               <legend>Yazı ayarları</legend>
               <div class="fields"><label>Yazar<input name="author" maxlength="100"></label><label>Kategori<input name="category" maxlength="100"></label>
+              <label class="span">Yayın tarihi ve saati <input name="publishAt" type="datetime-local" step="60"><small>Türkiye saati. Hemen yayımlamak için boş bırakın. Planlı yazılar seçilen saatten önce ziyaretçilere gösterilmez.</small></label>
               <label class="span">Yazı içi fotoğraf bağlantısı<input type="url" name="contentImage" maxlength="500" placeholder="https://ototr.com/…"></label>
               <label class="span">Yazı içi fotoğraf açıklaması<input name="caption" maxlength="250"></label>
-              <label class="span tick"><input type="checkbox" name="featured">Seçili yayın yerinde öne çıkar</label></div>
+              <label class="span tick"><input type="checkbox" name="featured">Ana sayfada öne çıkar</label></div>
             </fieldset>
             <fieldset class="panel" id="branch-fields">
               <legend>Şube bilgileri</legend>
@@ -95,6 +96,8 @@
                 <label class="span">Açık adres<textarea name="address" rows="3" maxlength="500"></textarea></label>
                 <label>Telefon<input type="tel" name="phone" maxlength="22" placeholder="0 5xx xxx xx xx"></label>
                 <label>WhatsApp<input type="tel" name="whatsapp" maxlength="22" placeholder="0 5xx xxx xx xx"></label>
+                <label>İkinci telefon <input name="secondPhone" type="tel" maxlength="22"></label>
+                <label>Özel gün ve saat duyurusu<input name="notice" maxlength="220"></label>
                 <label class="span">Google Haritalar bağlantısı<input type="url" name="mapsUrl" placeholder="https://maps.app.goo.gl/…" maxlength="500"></label>
                 <label>Enlem<input name="lat" inputmode="decimal" placeholder="40.204876" maxlength="16"></label>
                 <label>Boylam<input name="lon" inputmode="decimal" placeholder="28.945941" maxlength="16"></label>
@@ -105,6 +108,8 @@
                 <small class="span">Saatleri 09:00-18:00 biçiminde yazın. Çalışılmayan günler için Kapalı yazın. Randevu kimliğini ototr.com takviminden doğrulayın.</small>
                 <label class="span">Şube tanıtım metni<textarea name="intro" rows="3" maxlength="500"></textarea></label>
                 <label class="span">Şubede sunulan hizmetler<textarea name="services" rows="3" maxlength="500"></textarea></label>
+                <label class="span">Şube olanakları ve ödeme seçenekleri<textarea name="facilities" rows="3" maxlength="650"></textarea></label>
+                <label class="span">Şube fotoğrafları<textarea name="gallery" rows="3" maxlength="5000" placeholder="https://ototr.com/uploads/…webp | Şube giriş kapısı"></textarea><small>Her satıra bir OtoTR görsel bağlantısı ve açıklama girin. En çok altı fotoğraf ekleyebilirsiniz.</small></label>
                 <label class="span">Hizmet bölgeleri<textarea name="regions" rows="4" maxlength="5000" placeholder="Bölge adı | Süre | Ulaşım açıklaması"></textarea><small>Her bölgeyi ayrı satıra yazın. Bölge adını, süreyi ve ulaşım açıklamasını | ile ayırın.</small></label>
                 <label class="span">Ulaşım ve park bilgisi<textarea name="transport" rows="3" maxlength="500"></textarea></label>
               </div>
@@ -113,9 +118,10 @@
               <legend>Görsel ve arama sonuçları</legend>
               <div class="fields">
                 <label class="span">Sık sorulan sorular<textarea name="questions" rows="5" maxlength="6000" placeholder="Soru | Cevap"></textarea><small>Her satırda bir soru ve cevap olmalı. İkisini | ile ayırın.</small></label>
-                <label class="span">Fotoğraf bağlantısı<input type="url" name="image" placeholder="https://ototr.com/…" maxlength="500"><small>Yalnızca ototr.com ve www.ototr.com üzerindeki HTTPS fotoğrafları.</small></label>
+                <label class="span">Fotoğraf bağlantısı<input type="url" name="image" placeholder="https://ototr.com/…" maxlength="500"><small>OtoTR’nin /uploads/ veya /assets/ dizinindeki HTTPS bağlantılarını kullanın. JPG, PNG, WebP ve AVIF desteklenir.</small></label>
                 <label class="span">Görsel açıklaması<input name="alt" maxlength="160"></label>
                 <label class="span">Sosyal medya paylaşım görseli<input type="url" name="shareImage" maxlength="500" placeholder="https://ototr.com/…"></label>
+                <label class="span tick"><input type="checkbox" name="noindex">Üretimde arama sonuçlarından gizle (noindex)</label>
                 <label class="span">SEO başlığı<input name="seoTitle" maxlength="160"><small>Boş bırakırsanız sayfa başlığı kullanılır.</small></label>
                 <label class="span">Meta açıklaması<textarea name="seoDescription" rows="3" maxlength="350"></textarea><small>Boş bırakırsanız özet kullanılır.</small></label>
               </div>

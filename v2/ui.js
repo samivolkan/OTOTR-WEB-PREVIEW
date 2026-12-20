@@ -309,6 +309,8 @@ function populate(rows){
     dest.dataset.updated=rec.updated_at;
     document.title=rec.details.seoTitle || rec.title+' | OtoTR Ekspertiz';
     $('meta[name="description"]').content=rec.details.seoDescription||rec.summary;
+    if(rec.details.noindex)$('meta[name="robots"]').content='noindex,follow,noarchive';
+    for(const [key,value] of Object.entries({title:document.title,description:$('meta[name="description"]').content,image:rec.details.shareImage||rec.details.image,url:'https://ototr.com/'+route(rec)}))if(value)$('meta[property="og:'+key+'"]').content=value;
     const ld=$('#record-schema');if(ld)ld.textContent=JSON.stringify(schema(rec,'https://ototr.com/'));
    }
    const slot=branches.find(b=>b.slug===rec.scope);if(slot)selectBranch(slot.id);
