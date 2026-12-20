@@ -1,0 +1,120 @@
+import fs from 'node:fs';
+import {fileURLToPath} from 'node:url';
+import path from 'node:path';
+const src=path.dirname(fileURLToPath(import.meta.url));
+const out=path.resolve(src,fs.existsSync(path.join(src,'../dist/ui.js'))?'../dist':'../v2');
+const get=p=>fs.readFileSync(path.join(src,p),'utf8');
+const json=p=>JSON.parse(get(p));
+const put=(name,content)=>{const target=path.resolve(out,name);if(!target.startsWith(out+path.sep))throw Error('Invalid target');fs.mkdirSync(path.dirname(target),{recursive:true});fs.writeFileSync(target,content)};
+const {frontPosts,h,route,slug,detail,schema,cards,lineup,paragraphs}=await import('file://'+out+'/render.js');
+const cfg=fs.readFileSync(path.join(out,'config.js'),'utf8');
+const api=cfg.match(/api:"([^"]+)"/)[1];
+const production=process.argv.includes('--production');
+if(production && out.endsWith('/v2'))throw Error('GitHub Pages test dizininde indeksleme açılamaz. Ayrı bir dist dizininde derleyin.');
+const live=production||process.argv.includes('--refresh');
+const items=live?(await (await fetch(api+'/content',{signal:AbortSignal.timeout(45000)})).json()).items:json('data/baseline.json');
+const archive=json('data/archive.json'),corp=json('data/pages.json');
+const origin='https://ototr.com/',art=items.filter(x=>x.kind==='blog'),branches=items.filter(x=>x.kind==='branch');
+if(!branches.length)throw Error('Yayınlanmış şube bulunamadı.');
+const known=new Set(items.map(route));
+if(known.size!==items.length)throw Error('Aynı kalıcı adresi kullanan iki yayın var.');
+const raw=get('design/home.tpl');
+const top=raw.split('<body id="anasayfa">')[1].split('<main id="icerik">')[0];
+const bottom=raw.slice(raw.indexOf('<footer'),raw.indexOf('</body>'));
+const core=raw.split('<main id="icerik">')[1].split('</main>')[0];
+function section(id){
+ const pos=core.indexOf('id="'+id+'"');
+ if(pos<0)throw Error(id);
+ return core.slice(core.lastIndexOf('<section',pos),core.indexOf('</section>',pos)+10);
+}
+const baseTags={'@context':'https://schema.org','@type':'Organization','@id':origin+'#ototr',name:'OtoTR Ekspertiz',url:origin,telephone:'+905527415143',logo:origin+'assets/images/ototr-logo.svg',email:'info@ototr.com',sameAs:['https://www.instagram.com/ototr.ekspertiz/','https://www.facebook.com/ototr','https://www.linkedin.com/company/ototr']};
+const ld=o=>JSON.stringify(o).replaceAll('<','\\u003c');
+const title=(t,desc)=>`<div class="inside wrap page-title"><div class="crumb"><a href="./">Ana Sayfa</a> / ${h(t)}</div><h1>${h(t)}</h1><p class="intro">${h(desc)}</p></div>`;
+const primary=(group,btn)=>`<button class="btn primary" data-panel="${group}">${btn}</button>`;
+const placeList=`<div class="lineup wrap">${lineup(items,'',known)}</div>`;
+const frontNews=`<section class="wrap block headlines"><div class="section-top"><div><div class="kicker"><span class="stripes"></span>OtoTR Blog</div><h2>Ekspertiz rehberi</h2></div><a class="btn secondary compact" href="blog/">Tüm Yazılar</a></div><div id="news" class="stories">${cards(frontPosts(art),'',known)}</div></section>`;
+const pricing=`<div class="package-overview">${[['Temel','6.500','Kaporta ve boya, motor, mekanik ve OBD taraması'],['Uzman','7.500','Fren, süspansiyon, airbag ve kilometre kontrolü'],['Dolu Dolu','12.500','Motor aşınma, mor ışık, duman testi ve Tramer 360'],['360 Güvence','17.500','Uygun araçlar için 7 gün veya 1.000 km geri alım güvencesi']].map(([t,p,d])=>`<div><b>${t} · ${p} TL</b><p>${d}</p></div>`).join('')}</div>`;
+const home=core.replace('<div class="location-layout">',placeList.replace('lineup wrap','lineup')+'<div class="location-layout">').replace('<section id="franchise"',frontNews+'<section id="franchise"');
+const phoneBar=`<nav class="dock" aria-label="Hızlı iletişim">
+ <a class="dial" href="tel:+905527415143"><i data-i="phone"></i><span class="docklabel">Ara</span></a>
+ <a class="chat" href="https://wa.me/905527415143" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M21.5 11.8A9.4 9.4 0 0 1 7.7 20L2 21.5l1.5-5.4a9.4 9.4 0 1 1 18-4.3Z"/><path fill="currentColor" stroke="none" d="M8.7 6.9c-.4 0-.7.1-1 .5-.5.5-1 1.2-1 2.3 0 1.1.8 2.7 2.8 4.7 1.8 1.7 4.2 2.8 5.4 2.4 1.2-.3 2.1-1.2 2.1-2.2 0-.3-.1-.4-.4-.6l-2-1c-.3-.1-.5-.1-.7.2l-.9 1.1c-.2.3-.5.2-.7.1a8.5 8.5 0 0 1-3.1-2.9c-.2-.3-.1-.5.1-.7l.7-.9c.1-.1.2-.4 0-.7l-.8-1.9c-.1-.3-.2-.4-.5-.4Z"/></svg>WhatsApp</a>
+ <a class="drive" href="subeler/" rel="noopener noreferrer"><i data-i="pin"></i>Yol Tarifi</a>
+ <button data-panel="book"><i data-i="calendar"></i>Randevu</button>
+</nav>`;
+const urls=new Set();
+function generate(routePath,t,desc,main,extra={}){
+ if(urls.has(routePath))throw Error('Duplicate URL '+routePath);
+ const base=routePath?'../'.repeat(routePath.split('/').length):'./';
+ const patch=s=>s.replace(/(href|src)="(?!https?:|tel:|mailto:|#|\.\.\/)([^"]+)"/g,(_,attr,p)=>attr+'="'+(p==='./'?base:base+p)+'"');
+ let nav=patch(top),foot=patch(bottom);
+ if(routePath){
+  const moves={anasayfa:'',subeler:'subeler/',paketler:'paketler/',franchise:'franchise/',sorular:'sss/',iletisim:'iletisim/'};
+  const moved=s=>s.replaceAll(' aria-current="page"','').replace(/href="#([a-z]+)"/g,(v,id)=>id in moves?'href="'+base+moves[id]+'"':v);
+  nav=moved(nav);foot=moved(foot);
+  const segment=routePath.split('/')[0];
+  const tab=extra.record?.kind==='branch'?'subeler':segment;
+  if(['paketler','franchise','subeler','blog'].includes(tab))nav=nav.replace('href="'+base+tab+'/"','href="'+base+tab+'/" aria-current="page"');
+ }
+ const canonical=origin+routePath;
+ const record=extra.record;
+ const state={path:routePath,routes:[...known],items:items.map(i=>i.kind==='branch'?{...i,body:''}:{...i,body:'',details:{author:i.details.author,category:i.details.category,featured:i.details.featured,image:i.details.image,alt:i.details.alt}}),kind:record?.kind,key:record?.slug,branch:record?.scope?Number(branches.find(b=>b.slug===record.scope)?.details.bookingId):null};
+ const image=record?.details.shareImage||record?.details.image||'https://ototr.com/uploads/kokpit/content/0eb62461-7a6e-4644-84f2-64d7fefe2a64.webp';
+ const noindex=!production||routePath==='yayin';
+ const graph=record?schema(record,origin):routePath?{'@context':'https://schema.org','@type':routePath==='blog'?'CollectionPage':routePath==='iletisim'?'ContactPage':routePath==='kurumsal'?'AboutPage':'WebPage',name:t,description:desc,url:canonical,publisher:{'@id':origin+'#ototr'}}:baseTags;
+ const crumb=routePath?{'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Ana Sayfa',item:origin},{'@type':'ListItem',position:2,name:t,item:canonical}]}:null;
+ const bar=record?.scope?phoneBar.replace('tel:+905527415143','tel:+90'+branches.find(b=>b.slug===record.scope).details.phone.replace(/[^0-9]/g,'').slice(-10)).replace('wa.me/905527415143','wa.me/90'+branches.find(b=>b.slug===record.scope).details.whatsapp.replace(/[^0-9]/g,'').slice(-10)).replace('href="subeler/"','href="'+h(branches.find(b=>b.slug===record.scope).details.mapsUrl)+'"'):phoneBar;
+ const page=`<!doctype html>
+<html lang="tr" data-tone="gumus"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff"><meta name="referrer" content="strict-origin-when-cross-origin">
+<title>${h(t)}</title><meta name="description" content="${h(desc)}">
+<meta name="robots" content="${noindex?'noindex,follow,noarchive':'index,follow,max-image-preview:large'}">
+${routePath==='yayin'?'':'<link rel="canonical" href="'+canonical+'">'}
+<meta property="og:site_name" content="OtoTR Ekspertiz"><meta property="og:locale" content="tr_TR">
+<meta property="og:type" content="${record?.kind==='blog'?'article':'website'}"><meta property="og:url" content="${canonical}"><meta property="og:title" content="${h(t)}"><meta property="og:description" content="${h(desc)}"><meta property="og:image" content="${h(image)}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="${base}assets/favicon.svg">${routePath?'':'<link rel="preload" as="image" href="./assets/hero.webp">'}
+<link rel="preload" as="font" href="${base}assets/Inter-2.woff2" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="${base}assets/fonts.css"><link rel="stylesheet" href="${base}design.css"><link rel="stylesheet" href="${base}portal.css">
+<script type="application/ld+json" id="record-schema">${ld(graph)}</script>
+${crumb?'<script type="application/ld+json">'+ld(crumb)+'</script>':''}
+<script src="${base}config.js" defer></script><script type="module" src="${base}ui.js"></script></head>
+<body id="anasayfa" data-root="${base}" data-view="${routePath?'inside':'home'}">
+${nav}<main id="icerik">${patch(main)}</main>${patch(bar)}${foot}
+<script id="public-data" type="application/json">${ld(state)}</script></body></html>`;
+ put((routePath?routePath+'/':'')+'index.html',page);urls.add(routePath)
+}
+generate('','OtoTR Oto Ekspertiz | Paketler, Randevu ve Online Rapor','OtoTR oto ekspertiz paketlerini ve fiyatlarını karşılaştırın. Şubenizden randevu alın, raporunuza QR kodla erişin veya franchise başvurusu yapın.',home.replace('Tarafsız Rapor.<br>', '<span class="sr-only">OtoTR Oto Ekspertiz. </span>Tarafsız Rapor.<br>').replace('aria-label="Paket seçin" role="group"></div>', 'aria-label="Paket seçin" role="group">'+pricing+'</div>'));
+for(const x of items)generate(route(x),x.details.seoTitle||x.title+' | OtoTR Ekspertiz',x.details.seoDescription||x.summary,`<div id="publication" data-updated="${x.updated_at}">${detail(x,items,'',known)}</div>`,{record:x});
+generate('yayin','OtoTR Yayınları','OtoTR şube bilgileri ve ekspertiz rehberleri.','<div id="publication"><div class="wrap inside"><h1>OtoTR yayınları</h1></div></div>');
+for(const p of corp){
+ const article=p.sections.map(s=>'<h2>'+h(s.title)+'</h2>'+paragraphs(s.body)).join('');
+ generate(p.slug,p.title+' | OtoTR Ekspertiz',p.description,title(p.title,p.description)+`<div class="wrap info-layout corp"><article class="article">${article}${p.slug==='cerez-politikasi'?'<button id="forget" class="btn secondary compact">Renk tercihini sıfırla</button>':''}<p class="origin-note">${p.slug==='kurumsal'?'OtoTR hakkında daha fazla bilgi için':'Bu sayfa bilgilendirme özetidir. Tüm koşullar için'} <a href="${h(p.source)}">OtoTR’nin güncel metnini okuyun.</a></p></article><aside class="office"><h2>Kurumsal</h2>${corp.filter(q=>q!==p).map(q=>'<a href="'+q.slug+'/">'+h(q.title)+'</a>').join('')}<a href="iletisim/">İletişim</a></aside></div>`)
+}
+const blogSearch='<div class="searchbox"><i data-i="search"></i><input type="search" id="query-blog" placeholder="Yazılarda ara" aria-label="Yazılarda ara"><span id="story-count" role="status"></span></div>';
+const oldLinks=posts=>posts.map(p=>`<a class="story" href="${h(p.source)}"><span>${h(p.category)}</span><h3>${h(p.title)}</h3><p>${h(p.excerpt)}</p><strong>ototr.com’da oku</strong></a>`).join('');
+const groups=new Map(archive.map(x=>[x.categorySlug,x.category]));
+const nav=Array.from(groups).map(([s,t])=>'<a href="blog/kategori/'+s+'/">'+h(t)+'</a>').join('');
+generate('blog','Oto Ekspertiz Blogu ve Şube Rehberleri | OtoTR','İkinci el araç alımında boya, mekanik ve arıza taraması konularını keşfedin. OtoTR genel merkezinden ve şubelerinden güncel rehberleri okuyun.',title('OtoTR Blog','Araç alımından rapor teslimine kadar uzmanların yanıtlarını ve şubelerden yerel bilgileri okuyun.')+`<div class="wrap blog-index">${blogSearch}<div class="morelinks">${nav}</div><div id="news" class="stories">${cards(art,'',known)}</div><h2>OtoTR arşivi</h2><div class="stories">${oldLinks(archive)}</div><a class="text-action" href="yazar/esat-dereligil/">Esat Dereligil’in yazıları</a></div>`);
+for(const [s,t] of groups)generate('blog/kategori/'+s,t+' | OtoTR Blog',t+' kategorisinde ikinci el araç, ekspertiz ve araç alım rehberleri.',title(t,'OtoTR Blog')+'<div class="wrap stories archive">'+oldLinks(archive.filter(p=>p.categorySlug===s))+'</div>');
+generate('yazar/esat-dereligil','Esat Dereligil | OtoTR Blog','OtoTR Blog üzerinde Esat Dereligil imzasıyla yayımlanan yazıları inceleyin.',title('Esat Dereligil','OtoTR Blog yazıları')+'<div class="wrap stories archive">'+oldLinks(archive.filter(p=>/dereligil/i.test(p.author)))+'<a class="text-action" href="https://ototr.com/yazar/esat-dereligil">OtoTR yazar sayfası</a></div>');
+for(const city of new Set(branches.map(x=>x.details.city))){
+ const group=branches.filter(x=>x.details.city===city);
+ generate(slug(city)+'/oto-ekspertiz',city+' Oto Ekspertiz Şubeleri | OtoTR',city+' OtoTR şubelerinin telefon, konum ve randevu seçenekleri. '+group.map(x=>x.details.district).join(', ')+' için adres ve çalışma saatlerini inceleyin.',title(city+' oto ekspertiz',group.map(x=>x.details.district).join(' ve ')+' için yol tarifi, telefon ve randevu bilgileri.')+'<div class="wrap lineup archive" data-city="'+slug(city)+'">'+lineup(group,'',known)+'</div>')
+}
+generate('subeler','Oto Ekspertiz Şubeleri ve Yol Tarifi | OtoTR','Şehir ve ilçenize göre en yakın OtoTR şubesini bulun. Telefon, WhatsApp, çalışma saatleri, konum ve randevu bilgilerine ulaşın.',section('subeler').replace('<h2>Size en yakın OtoTR</h2>','<h1>OtoTR şubeleri</h1>').replace('<div class="location-layout">',placeList.replace('lineup wrap','lineup')+'<div class="location-layout">')+'<div class="wrap morelinks cities">'+[...new Set(branches.map(i=>i.details.city))].map(c=>'<a href="'+slug(c)+'/oto-ekspertiz/">'+h(c)+' oto ekspertiz</a>').join('')+'</div>');
+generate('paketler','Oto Ekspertiz Paketleri ve Fiyatları | OtoTR','Temel, Uzman, Dolu Dolu ve OtoTR 360 Güvence paketlerinde yer alan testleri, KDV dahil fiyatları ve tahmini süreleri karşılaştırın.',section('paketler').replace('<h2>Ekspertiz paketleri</h2>','<h1>Ekspertiz paketleri</h1>').replace('aria-label="Paket seçin" role="group"></div>', 'aria-label="Paket seçin" role="group">'+pricing+'</div>')+'<div class="wrap morelinks cities"><a href="geri-alim-garantisi/">Geri alım koşulları</a><a href="randevu/">Randevu takvimi</a></div>');
+generate('franchise','Oto Ekspertiz Franchise Başvurusu | OtoTR','OtoTR şubesi açmak için yer, ekip, teknik koşullar ve franchise başvuru adımlarını inceleyin.',section('franchise').replace('<h2>Kendi OtoTR şubenizi açın.</h2>','<h1>Kendi OtoTR şubenizi açın.</h1>')+'<article class="wrap inside article"><h2>Yatırım öncesinde</h2><p>Hedef il ve ilçeyi, mekânın kapalı alanını ve açılış takviminizi belirleyin. Cihazlar için en az 100 m² kapalı alan, 5 metre tavan yüksekliği ve en az bir çift sütunlu lift gerekir.</p><h2>Başvurudan açılışa</h2><p>Ön görüşmede bölge ve bütçe değerlendirilir. Yerinde inceleme sonrasında yatırım tablosu hazırlanır. Sözleşme aşamasının ardından kurulum ve teknik eğitim planlanır.</p><a class="text-action" href="https://ototr.com/franchise#basvuru">Genel merkez ön başvuru formu</a></article>');
+generate('sss','Oto Ekspertiz Hakkında Sık Sorulan Sorular | OtoTR','Oto ekspertiz randevusu, araç hazırlığı, rapor erişimi, geri alım güvencesi ve franchise başvurusuna dair soruların yanıtlarını okuyun.',section('sorular').replace('<h2>Sık sorulan sorular</h2>','<h1>Sık sorulan sorular</h1>'));
+for(const [p,t,desc,action] of [
+ ['randevu','Oto ekspertiz randevusu','Şubeyi ve paketi seçtikten sonra ototr.com takviminde açık saatleri görün. İletişim bilgileriniz ve onayınızla randevu tamamlanır.',primary('book','Randevu Al')],
+ ['rapor-sorgula','Online ekspertiz raporu','Raporunuzu kişisel bağlantınız veya QR kodunuzla açın. Plaka ve rapor numarası ile yalnızca teknik özeti doğrulayabilirsiniz.',primary('report','Online Rapor')],
+ ['iletisim','OtoTR iletişim','Randevu ve rapor desteği için şubenize, öneri ve şikâyetleriniz için genel merkeze ulaşın. Hafta içi 08.30–18.30 arasında bize ulaşabilirsiniz.','<a href="tel:+905527415143" class="btn primary">0552 741 51 43</a><a href="https://wa.me/905527415143" class="btn secondary">WhatsApp</a><a href="mailto:info@ototr.com">info@ototr.com</a><a href="https://ototr.com/iletisim">Öneri ve şikâyet formu</a>']
+])generate(p,t+' | OtoTR',desc,title(t,desc)+'<div class="wrap morelinks cities">'+action+'</div>'+placeList+'<div class="wrap morelinks cities"><a href="subeler/">Tüm şubeler</a><a href="paketler/">Paketler</a></div>');
+const canonicalList=[...urls].filter(p=>p!=='yayin').map(p=>origin+p).concat(archive.map(p=>p.source));
+const unique=[...new Set(canonicalList)];
+const sitemap='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+unique.map(url=>'<url><loc>'+h(url)+'</loc></url>').join('\n')+'</urlset>';
+put(production?'sitemap.xml':'sitemap-production.xml',sitemap);
+put('robots.txt',production?'User-agent: *\nAllow: /\nDisallow: /yonetim/\nSitemap: '+origin+'sitemap.xml\n':'User-agent: *\nAllow: /\n# Review build. Each document explicitly sets noindex.\n');
+console.log('HTML',urls.size,'Canonical inventory',unique.length,production?'production':'preview / noindex');
+
