@@ -37,4 +37,4 @@ Değişiklikleri inceleyerek `v2/` ve `web-v2/data/baseline.json` dosyalarını 
 
 [Klasik](https://samivolkan.github.io/OTOTR-WEB-PREVIEW/v2/) ve [Kıyı](https://samivolkan.github.io/OTOTR-WEB-PREVIEW/v2/kiyi/) aynı içerik ve yayın servisini kullanır. Önizleme sayfalarının altındaki bağlantıyla aynı içeriğin diğer tasarımına geçilir. İkinci önizleme ayrı bir indeksleme hedefi oluşturmaz. İki sürümde de telefon ve WhatsApp, mobil alt şeridin sağındaki iki işlemdir.
 
-Kıyı görünümünde ana görsel yapay zekâ ile üretilmiş temsili bir otomobil sahnesidir. Manzara renkleri yalnızca o sayfa için değişir. Hareket azaltma tercihi etkin cihazlarda geçişler kapatılır.
+Kıyı görünümünde ana görsel yapay zekâ ile üretilmiş temsili bir otomobil sahnesidir. Ana sayfadaki dört manzara rengi ve kırmızı-beyaz Klasik seçeneği sayfayı yenilemeden değişir. Seçilen görünüm adres çubuğuna yansır. [Klasik seçili örnek](https://samivolkan.github.io/OTOTR-WEB-PREVIEW/v2/kiyi/?renk=klasik) doğrudan paylaşılabilir. Hareket azaltma tercihi etkin cihazlarda geçişler kapatılır.

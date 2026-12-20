@@ -49,6 +49,15 @@ for(const [file,html] of pages){
     continue;
   }
   assert.equal(markup.match(/<h1\b/g)?.length,1,file+' h1');
+  if(!route){
+    const palette=markup.match(/<div\b[^>]*class="tones"[^>]*>[\s\S]*?<\/div>/)?.[0]||'';
+    const buttons=palette.match(/<button\b[^>]*>/g)||[];
+    const expected=coastal?['kiyi','bulut','cam','aksam','klasik']:['gumus','buz','ada','mercan'];
+    assert.deepEqual(buttons.map(b=>b.match(/data-tone="([^"]+)"/)?.[1]),expected,file+' renk seçenekleri');
+    for(const b of buttons)assert(b.match(/aria-label="([^"]+)"/)?.[1].trim(),file+' renk adı');
+    assert.equal(buttons.filter(b=>b.includes('aria-pressed="true"')).length,1,file+' ilk seçili renk');
+    if(!coastal)assert.match(palette,/<a\b[^>]*href="\.\/kiyi\/"/,file+' Kıyı bağlantısı');
+  }
   const description=html.match(/<meta name="description" content="([^"]+)"/)?.[1];
   assert(description);unique(descriptions,theme+description,file);
   const toolbar=markup.match(/<nav class="dock"[\s\S]*?<\/nav>/)?.[0]||'';
@@ -77,7 +86,7 @@ for(const [file,html] of pages){
     schemas++;
   }
 }
-assert(branches && blog && pages.has('yonetim/index.html'));
+assert(branches && blog && pages.has('yonetim/index.html') && pages.has('kiyi/index.html'));
 const xml=read('sitemap-production.xml');
 const locs=Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g),m=>m[1]);
 const archive=JSON.parse(fs.readFileSync(path.join(src,'data/archive.json'),'utf8'));

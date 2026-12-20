@@ -101,3 +101,26 @@ body[data-view=inside] main{min-height:64vh}
 
 .photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin:24px 0}
 .photos figure{margin:0}.photos img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
+
+/* Cross-design colour controls */
+button[data-tone=kiyi],a.tone-switch{--hi:#b4ede0;--lo:#0e5466}
+button[data-tone=bulut]{--hi:#c7dcfb;--lo:#3c579b}
+button[data-tone=cam]{--hi:#e1f8cb;--lo:#236252}
+button[data-tone=aksam]{--hi:#ffdea9;--lo:#a14c59}
+.tones:has(.tone-switch){height:auto;gap:0;padding:0 5px;border-radius:40px;border:1px solid #ffffffb5;background:#ffffffd6;box-shadow:0 2px 14px #162a3a0e;backdrop-filter:blur(14px)}
+.tones .tone-switch:is(button,a){position:relative;display:flex;align-items:center;justify-content:center;gap:8px;color:#1e303a;border-radius:0 25px 25px 0;font-size:.78rem;letter-spacing:-.018em;font-weight:640;width:auto;height:42px;padding-inline:13px 11px;background:linear-gradient(#28475930,#28475930) left center / 1px 20px no-repeat}
+.tones .tone-switch:is(button,a):before{content:"";display:block;flex:none;width:18px;height:18px;border-radius:50%;background:linear-gradient(145deg,var(--hi),var(--lo));box-shadow:inset 0 0 0 1px #1a23351c,0 1px 3px #0001}
+.tones .tone-switch[data-tone=klasik]:before{background:linear-gradient(132deg,#fdfdfd 46%,#ed2531 47%,#d20d1c)}
+.tones .tone-switch[aria-pressed=true]:after{left:9px;top:50%;transform:translateY(-50%);width:24px;height:24px;border-color:#c51624}
+.tones .tone-switch[aria-pressed=true]{color:#b70e19}
+.tones .tone-switch:focus-visible{outline-offset:0}
+html[data-design=kiyi] .tones{right:calc(50% - 18vw);transform:translateX(50%)}
+@media(max-width:760px){
+ .tones:has(.tone-switch) button,.tones .tone-switch:is(a,button){min-width:44px;min-height:44px}
+ html[data-design=kiyi] .tones{right:50%}
+ html:not([data-design=kiyi]) .hero-stage,.show-classic .hero-stage{padding-bottom:17px}
+}
+@media(prefers-reduced-motion:no-preference){
+ @view-transition{navigation:auto}
+ ::view-transition-old(root),::view-transition-new(root){animation-timing-function:ease-in-out;animation-duration:.4s}
+}
