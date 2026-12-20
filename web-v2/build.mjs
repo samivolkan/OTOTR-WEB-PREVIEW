@@ -1,9 +1,13 @@
 import {variants} from './kiyi.mjs';
 import fs from 'node:fs';
+import {createHash} from 'node:crypto';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import path from 'node:path';
 const src=path.dirname(fileURLToPath(import.meta.url));
 const out=path.resolve(src,fs.existsSync(path.join(src,'../dist/ui.js'))?'../dist':'../v2');
+// A returning visitor may have cached the previous homepage controls.
+const versionOf=name=>createHash('sha256').update(fs.readFileSync(path.join(out,name))).digest('hex').slice(0,12);
+const paletteRevision='?v='+versionOf('portal.css')+versionOf('ui.js');
 const get=p=>fs.readFileSync(path.join(src,p),'utf8');
 const json=p=>JSON.parse(get(p));
 const put=(name,content)=>{const target=path.resolve(out,name);if(!target.startsWith(out+path.sep))throw Error('Invalid target');fs.mkdirSync(path.dirname(target),{recursive:true});fs.writeFileSync(target,content)};
@@ -84,10 +88,10 @@ ${routePath==='yayin'?'':'<link rel="canonical" href="'+canonical+'">'}
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="${base}assets/favicon.svg">${routePath?'':'<link rel="preload" as="image" href="./assets/hero.webp">'}
 <link rel="preload" as="font" href="${base}assets/Inter-2.woff2" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="${base}assets/fonts.css"><link rel="stylesheet" href="${base}design.css"><link rel="stylesheet" href="${base}portal.css">
+<link rel="stylesheet" href="${base}assets/fonts.css"><link rel="stylesheet" href="${base}design.css"><link rel="stylesheet" href="${base}portal.css${routePath?'':paletteRevision}">
 <script type="application/ld+json" id="record-schema">${ld(graph)}</script>
 ${crumb?'<script type="application/ld+json">'+ld(crumb)+'</script>':''}
-<script src="${base}config.js" defer></script><script type="module" src="${base}ui.js"></script></head>
+<script src="${base}config.js" defer></script><script type="module" src="${base}ui.js${routePath?'':paletteRevision}"></script></head>
 <body id="anasayfa" data-root="${base}" data-view="${routePath?'inside':'home'}">
 ${nav}<main id="icerik">${patch(main)}</main>${patch(bar)}${foot}
 <script id="public-data" type="application/json">${ld(state)}</script></body></html>`;
