@@ -1,0 +1,71 @@
+{
+  "title": "Trafiğe kaydı yapılan taşıtlar",
+  "subtitle": "Türkiye geneli · Ekim–Kasım 2026 · Adet",
+  "geography": "Türkiye",
+  "unit": "adet",
+  "metric": "Ay içinde trafiğe kaydı yapılan motorlu kara taşıtları",
+  "series": [
+    {
+      "period": "2026-10",
+      "label": "Ekim 2026",
+      "value": 130697
+    },
+    {
+      "period": "2026-11",
+      "label": "Kasım 2026",
+      "value": 128723
+    }
+  ],
+  "sources": [
+    {
+      "publisher": "Türkiye İstatistik Kurumu (TÜİK)",
+      "title": "Motorlu Kara Taşıtları, Ekim 2026",
+      "bulletin_number": 58049,
+      "published_at": "2026-11-16",
+      "url": "https://veriportali.tuik.gov.tr/Bulten/Index?dil=1&p=Motorlu-Kara-Ta%C5%9F%C4%B1tlar%C4%B1-Ekim-2026-58049"
+    },
+    {
+      "publisher": "Türkiye İstatistik Kurumu (TÜİK)",
+      "title": "Motorlu Kara Taşıtları, Kasım 2026",
+      "bulletin_number": 58047,
+      "published_at": "2026-12-15",
+      "url": "https://veriportali.tuik.gov.tr/tr/press/58047"
+    }
+  ],
+  "verified_at": "2026-12-22",
+  "methodology": {
+    "coverage": "Bültenlerde yer alan Türkiye geneli tüm motorlu kara taşıtı türleri toplamı; yalnız otomobil değildir.",
+    "measure": "Her ay içindeki trafik kayıt sayısıdır. Ay sonundaki toplam kayıtlı taşıt stoku veya taşıt devir sayısı değildir.",
+    "transformation": "Kaynak bültenlerin adet değerleri aynen kullanıldı. İlave mevsimsel düzeltme, tahmin veya ağırlıklandırma yapılmadı.",
+    "monthly_change_formula": "(Kasım 2026 / Ekim 2026 − 1) × 100",
+    "monthly_change_percent": -1.5103636655776298,
+    "displayed_monthly_change_percent": -1.5,
+    "rounding": "Yüzde değişim bir ondalığa yuvarlandı; grafik gösterimi −%1,5.",
+    "y_axis_minimum": 0,
+    "y_axis_maximum": 160000,
+    "y_axis_ticks": [
+      0,
+      50000,
+      100000,
+      150000
+    ]
+  },
+  "graphic_type": "source_based_data_chart",
+  "created_with": "matplotlib",
+  "alt": "Türkiye’de trafiğe kaydı yapılan taşıtlar: Ekim 2026’da 130.697, Kasım 2026’da 128.723; Kasımda aylık azalış yüzde 1,5.",
+  "caption": "TÜİK bültenlerinden hazırlanan grafik. Aylık trafik kayıtlarını gösterir; taşıt stoku veya devir sayısını göstermez.",
+  "files": [
+    {
+      "file": "tuik-kasim-2026-kayitlar.webp",
+      "width": 1600,
+      "height": 900,
+      "bytes": 43376
+    },
+    {
+      "file": "tuik-kasim-2026-kayitlar-640.webp",
+      "width": 640,
+      "height": 360,
+      "bytes": 15114
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import {cleanPage} from './backend/rules.mjs';
-import {detail} from '../v2/render.js';
+const {detail}=await import(fs.existsSync(new URL('../dist/render.js',import.meta.url))?'../dist/render.js':'../v2/render.js');
 const sample={kind:'blog',scope:null,status:'published',slug:'test-haber',title:'Yerel test haberi',summary:'Bu yalnızca yerel test için hazırlanan örnek özettir.',body:'Bu metin yalnızca işlev kontrolü için hazırlanan örnek haber metnidir. '.repeat(3),details:{author:'OtoTR',category:'Sektörden Haberler',sourceName:'Test kaynak',sourceUrl:'https://example.org/news',sourceDate:'2026-12-21',effectiveDate:'',editorComment:'Bu yorum yalnızca yerel işlev kontrolü için kullanılmaktadır.'}};
 const clean=p=>cleanPage(p,{role:'CEO'},[],null);
 const valid=clean(sample);

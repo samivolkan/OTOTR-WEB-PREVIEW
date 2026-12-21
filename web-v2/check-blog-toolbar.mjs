@@ -14,7 +14,7 @@ for(const folder of ['blog','kiyi/blog','yazar','kiyi/yazar']){
   const current=links.map(m=>m[2]);
   labels??=current;
   assert.deepEqual(current,labels,full);
-  assert.equal(links.length,6,full);
+  assert.equal(links.length,7,full);
   for(const [,url] of links){
    const dest=path.resolve(path.dirname(full),url,'index.html');
    assert.ok(fs.existsSync(dest),dest);

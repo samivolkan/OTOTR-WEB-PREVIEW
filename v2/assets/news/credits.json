@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "created_at": "2026-12-22",
+  "publisher": "OtoTR",
+  "images": [
+    {
+      "id": "ekspertiz-dijital-rapor",
+      "source_type": "ai_generated",
+      "generation_tool": "image_gen",
+      "is_representative": true,
+      "alt": "Modern bir araç ekspertiz ortamında otomobil ve dijital kontrol ekranı bulunan tablet.",
+      "caption": "OtoTR için yapay zekâ ile hazırlanmış temsili görsel; gerçek bir şube, araç veya olay fotoğrafı değildir.",
+      "variants": [
+        {
+          "file": "ekspertiz-dijital-rapor.webp",
+          "width": 1600,
+          "height": 900,
+          "bytes": 144492,
+          "quality": 85,
+          "format": "WEBP"
+        },
+        {
+          "file": "ekspertiz-dijital-rapor-640.webp",
+          "width": 640,
+          "height": 360,
+          "bytes": 38976,
+          "quality": 85,
+          "format": "WEBP"
+        }
+      ]
+    },
+    {
+      "id": "trafik-sigortasi-motorlu-bisiklet",
+      "source_type": "ai_generated",
+      "generation_tool": "image_gen",
+      "is_representative": true,
+      "alt": "Şehir içinde park edilmiş otomobil ve küçük motorlu bisiklet.",
+      "caption": "OtoTR için yapay zekâ ile hazırlanmış temsili görsel; gerçek bir şube, araç veya olay fotoğrafı değildir.",
+      "variants": [
+        {
+          "file": "trafik-sigortasi-motorlu-bisiklet.webp",
+          "width": 1600,
+          "height": 900,
+          "bytes": 170302,
+          "quality": 85,
+          "format": "WEBP"
+        },
+        {
+          "file": "trafik-sigortasi-motorlu-bisiklet-640.webp",
+          "width": 640,
+          "height": 360,
+          "bytes": 47532,
+          "quality": 85,
+          "format": "WEBP"
+        }
+      ]
+    },
+    {
+      "id": "ticari-arac-kamera",
+      "source_type": "ai_generated",
+      "generation_tool": "image_gen",
+      "is_representative": true,
+      "alt": "Soldan direksiyonlu ticari yolcu aracının ön kabininde cama monte edilmiş kamera.",
+      "caption": "OtoTR için yapay zekâ ile hazırlanmış temsili görsel; gerçek bir şube, araç veya olay fotoğrafı değildir.",
+      "variants": [
+        {
+          "file": "ticari-arac-kamera.webp",
+          "width": 1600,
+          "height": 900,
+          "bytes": 179852,
+          "quality": 85,
+          "format": "WEBP"
+        },
+        {
+          "file": "ticari-arac-kamera-640.webp",
+          "width": 640,
+          "height": 360,
+          "bytes": 47404,
+          "quality": 85,
+          "format": "WEBP"
+        }
+      ]
+    }
+  ]
+}
