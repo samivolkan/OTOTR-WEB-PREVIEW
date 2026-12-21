@@ -94,7 +94,7 @@ function syncPointCycle(){
  if(!cycleButton)return;
  cycleButton.setAttribute('aria-label',pointPlaying?'Test noktalarının otomatik sıralamasını duraklat':'Test noktalarının otomatik sıralamasını başlat');
  cycleButton.querySelector('.cycle-icon').textContent=pointPlaying?'Ⅱ':'▶';
- if(pointPlaying&&pointVisible&&!document.hidden&&!document.querySelector('#panel')?.open)pointTimer=setInterval(()=>selectPoint(pointButtons[(currentPoint+1)%pointButtons.length]),3000);
+ if(pointPlaying&&pointVisible&&!document.hidden&&!document.querySelector('#panel')?.open)pointTimer=setInterval(()=>selectPoint(pointButtons[(currentPoint+1)%pointButtons.length]),1000);
 }
 function pausePointCycle(){pointPlaying=false;syncPointCycle()}
 pointButtons.forEach(b=>{
