@@ -273,9 +273,37 @@ async function readPhoto(file){
  const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(bitmap,0,0,w,h);bitmap.close();
  const result=window.jsQR(ctx.getImageData(0,0,w,h).data,w,h);canvas.width=0;return result?.data;
 }
+function openFeedback(){
+ title.textContent='Öneri ve şikâyet gönder';
+ content.innerHTML='<p>Görüşünüzü genel merkeze iletebilirsiniz. Yanıt almak isterseniz e-posta adresinizi ekleyin.</p>'+
+ '<form id="feedback-form" class="panel-form">'+
+ '<label class="field">Bildirim türü<select name="type" required><option value="">Tür seçin</option><option value="suggestion">Öneri</option><option value="complaint">Şikâyet</option></select></label>'+
+ '<label class="field">Şube (isteğe bağlı)<select name="branch"><option value="">Genel merkez</option>'+branches.map(b=>'<option value="'+h(b.city+' / '+b.town)+'">'+h(b.city+' / '+b.town)+'</option>').join('')+'</select></label>'+
+ '<label class="field">Ad soyad (isteğe bağlı)<input name="fullName" maxlength="120" autocomplete="name"></label>'+
+ '<label class="field">E-posta (isteğe bağlı)<input name="email" type="email" maxlength="160" autocomplete="email"></label>'+
+ '<label class="field">Mesajınız<textarea name="message" required minlength="10" maxlength="1200" rows="5" placeholder="Kişisel veya hassas bilgileri paylaşmayın."></textarea></label>'+
+ '<label class="feedback-consent"><input type="checkbox" name="kvkkConsent" required><span><a href="'+base+'aydinlatma-metni/" target="_blank" rel="noopener noreferrer">Aydınlatma metnini</a> okudum.</span></label>'+
+ '<div class="intake-honeypot" aria-hidden="true"><label>Web sitesi<input name="website" tabindex="-1" autocomplete="off"></label></div>'+
+ '<button class="btn primary full" type="submit">Gönder</button><p class="feedback-result" role="status" aria-live="polite"></p></form>';
+ const form=$('#feedback-form'),out=form.querySelector('.feedback-result'),btn=form.querySelector('[type=submit]');
+ let signature='',requestId='';
+ form.addEventListener('submit',async e=>{
+  e.preventDefault();if(btn.disabled||!form.reportValidity())return;
+  const payload=Object.fromEntries(new FormData(form));payload.kvkkConsent=form.elements.kvkkConsent.checked;
+  const current=JSON.stringify(payload);if(current!==signature){signature=current;requestId=crypto.randomUUID()}
+  payload.requestId=requestId;btn.disabled=true;out.textContent='Gönderiliyor…';
+  try{
+   const res=await fetch(window.OTOTR.intakeApi+'/feedback',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(20000)});
+   const result=await res.json();if(!res.ok||!result.ok||!result.referenceNo)throw Error(result.error||'Bildirim kaydedilemedi. Lütfen tekrar deneyin.');
+   out.textContent='Bildiriminiz alındı. Takip numaranız: '+result.referenceNo;form.reset();signature='';requestId='';
+  }catch(err){out.textContent=err.name==='TimeoutError'||err.message==='Failed to fetch'?'Bağlantı kurulamadı. Aynı bilgilerle yeniden deneyebilirsiniz.':err.message}
+  finally{btn.disabled=false}
+ });
+}
 function showPanel(page){
  reportSession++;content.innerHTML='';panel.dataset.page=page;
  switch(page){
+ case 'feedback':openFeedback();break;
  case 'point':showPoint();break;
  case 'book':if(panel.open)panel.close(); if(state.path==='randevu'){goSection('randevu-form');}else{const branch=records.find(r=>r.kind==='branch'&&Number(r.details.bookingId)===branchId);location.href=base+'randevu/?'+new URLSearchParams({sube:branch?.slug||'',paket:chosen})}return;
  case 'compare':openCompare();break;

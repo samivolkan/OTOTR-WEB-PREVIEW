@@ -1,7 +1,7 @@
 import {createClient} from 'npm:@supabase/supabase-js@2.57.4';
 const key=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 const db=createClient(Deno.env.get('SUPABASE_URL')!,key,{auth:{persistSession:false}});
-const origins=new Set(['https://ototr-ekspertiz.samivolkan.chatgpt.site','https://ototr.com','https://www.ototr.com','https://ototr.com.tr','https://www.ototr.com.tr','http://127.0.0.1:4173']);
+const origins=new Set(['https://samivolkan.github.io','https://ototr-ekspertiz.samivolkan.chatgpt.site','https://ototr.com','https://www.ototr.com','https://ototr.com.tr','https://www.ototr.com.tr','http://127.0.0.1:4173']);
 const hash=async(s:string)=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))).map(x=>x.toString(16).padStart(2,'0')).join('');
 const normal=(s:string)=>s.replace(/[^a-zA-Z0-9]/g,'').toUpperCase();
 Deno.serve(async(req)=>{
@@ -13,7 +13,7 @@ Deno.serve(async(req)=>{
  if(req.method==='OPTIONS')return send({ok:true});
  if(req.method!=='POST')return fail('Yalnızca POST istekleri kabul edilir.',405);
  const kind=new URL(req.url).pathname.split('/').at(-1)||'';
- if(!['appointment','franchise','report'].includes(kind))return fail('İşlem bulunamadı.',404);
+ if(!['appointment','franchise','report','feedback'].includes(kind))return fail('İşlem bulunamadı.',404);
  try{
   if(Number(req.headers.get('content-length')||0)>12000)return fail('Form çok uzun.',413);
   const raw=await req.text();if(raw.length>12000)return fail('Form çok uzun.',413);
@@ -23,6 +23,14 @@ Deno.serve(async(req)=>{
   const rate=await db.rpc('website_rate_limit',{p_bucket:await hash(key+'|sites-v2|'+kind+'|'+ip)});
   if(rate.error)return fail('Servis şu an kullanılamıyor.',503);
   if(rate.data!==true)return fail('Çok sayıda deneme. 15 dakika sonra tekrar deneyin.',429);
+  if(kind==='feedback'){
+   const requestId=s('requestId'),type=s('type'),message=s('message',1200),email=s('email',160),fullName=s('fullName',120),branch=s('branch',80);
+   if(!/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(requestId)||!['suggestion','complaint'].includes(type)||message.length<10||typeof x.message!=='string'||x.message.length>1200||email&&!/^\S+@\S+\.\S+$/.test(email)||x.kvkkConsent!==true)return fail('Bildirim türünü, mesajı ve aydınlatma onayını kontrol edin.');
+   const payload={type,message,email,fullName,branch,kvkkConsent:true};
+   const result=await db.rpc('ototr_site_feedback_v1',{p_request_id:requestId,p_hash:await hash(JSON.stringify(payload)),p_payload:payload});
+   if(result.error)return fail(result.error.message.includes('IDEMPOTENCY_CONFLICT')?'Bu istek farklı bilgilerle işlendi.':'Bildirim kaydedilemedi. Lütfen tekrar deneyin.',result.error.message.includes('IDEMPOTENCY_CONFLICT')?409:503);
+   return send(result.data,201);
+  }
   if(kind==='report'){
    const report=normal(s('reportNo',100)),plate=normal(s('plate',12));
    if(report.length<5||plate.length<5||plate.length>10)return fail('Rapor numarasını ve plakayı kontrol edin.');

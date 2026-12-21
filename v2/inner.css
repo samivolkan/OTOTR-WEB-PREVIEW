@@ -618,3 +618,6 @@ body[data-view=home] :is(#paketler,#subeler,#franchise,#sorular){scroll-margin-t
 .blog-toolbar-wrap{margin-bottom:clamp(20px,3vw,40px)}
 .blog-tools .blog-search-submit{border:1px solid var(--line);border-radius:8px;padding:5px 10px;background:var(--inner-surface);color:var(--ink);font:inherit;font-size:.8rem;cursor:pointer}
 .blog-tools .blog-search-submit:hover,.blog-tools .blog-search-submit:focus-visible{border-color:var(--brand);color:var(--brand)}
+
+.panel-form textarea{width:100%;resize:vertical;min-height:110px;font:inherit;border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--ink);background:var(--white)}
+.feedback-consent{display:flex;align-items:start;gap:8px;font-size:.9rem}.feedback-consent a{color:var(--brand);text-decoration:underline}.feedback-result{overflow-wrap:anywhere}
