@@ -87,7 +87,7 @@ function syncNav(){
  if(state.path)return;
  const links=$$('#menu>a[href^="#"]');
  const selected=links.filter(a=>$(a.hash).getBoundingClientRect().top<innerHeight*.34).at(-1);
- links.forEach(a=>{if(a===selected && $('#sorular').getBoundingClientRect().top>innerHeight*.34)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ links.forEach(a=>{const active=a===selected&&$('#sorular').getBoundingClientRect().top>innerHeight*.34;if(active&&a.getAttribute('aria-current')!=='page')a.setAttribute('aria-current','page');else if(!active&&a.hasAttribute('aria-current'))a.removeAttribute('aria-current')});
 }
 addEventListener('scroll',syncNav,{passive:true});syncNav();
 const pointButtons=$$('.point'), cycleButton=$('.point-cycle');
@@ -489,3 +489,109 @@ if(reviewSection){
  const timer=setInterval(()=>{if(stopped||reduced.matches||document.hidden||reviewSection.matches(':hover,:focus-within')||Date.now()<pausedUntil)return;const b=reviewSection.getBoundingClientRect();if(b.bottom<0||b.top>innerHeight)return;select(track.scrollLeft>=max()-3?0:current+1)},6500);
  addEventListener('pagehide',()=>clearInterval(timer),{once:true});
 }
+
+// OtoTR Motion — layout-neutral selection feedback; no navigation interception.
+(()=>{
+ const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
+ const finePointer=window.matchMedia('(hover: hover) and (pointer: fine)');
+ const hosts=[];
+ const makeTrack=(host,kind,items,active,preview=false)=>{
+  if(!host||host.dataset.otMotion)return;
+  host.dataset.otMotion=kind;
+  let marker=document.createElement('span'),hot=null,over=null,focus=null,frame=0,hasPosition=false,settleTimer=0;
+  marker.className='ot-motion-marker';
+  marker.setAttribute('aria-hidden','true');
+  marker.style.position='absolute';marker.style.pointerEvents='none';
+  host.prepend(marker);
+  const attach=()=>{if(!marker.isConnected){host.prepend(marker);hasPosition=false;}};
+  const update=()=>{
+   frame=0;
+   attach();
+   const list=items().filter(el=>el.getClientRects().length);
+   const valid=el=>el&&list.includes(el);
+   const current=active(list);
+   const target=(preview&&finePointer.matches&&valid(over)?over:null)||(preview&&valid(focus)&&focus.matches(':focus-visible')?focus:null)||current;
+   if(hot!==target){
+    if(kind==='nav'){
+     clearTimeout(settleTimer);
+     const sliding=hasPosition&&!!target&&!motion.matches;
+     host.classList.toggle('ot-motion-moving',sliding);
+     if(sliding)settleTimer=setTimeout(()=>host.classList.remove('ot-motion-moving'),330);
+    }
+    hot?.classList.remove('ot-motion-hot');
+    target?.classList.add('ot-motion-hot');
+    hot=target;
+   }
+   if(!target||!host.getClientRects().length||!target.getClientRects().length){
+    marker.classList.remove('ot-motion-visible');
+    hasPosition=false;
+    return;
+   }
+   const r=target.getBoundingClientRect(),h=host.getBoundingClientRect();
+   // Coordinates use the scrollable host's padding box, including mobile scroll.
+   const x=r.left-h.left-host.clientLeft+host.scrollLeft;
+   const y=r.top-h.top-host.clientTop+host.scrollTop;
+   const style=getComputedStyle(target);
+   marker.classList.toggle('ot-motion-instant',!hasPosition||motion.matches);
+   marker.style.transform='translate3d('+x+'px,'+y+'px,0)';
+   marker.style.width=r.width+'px';
+   marker.style.height=r.height+'px';
+   marker.style.borderRadius=style.borderRadius;
+   marker.classList.add('ot-motion-visible');
+   if(!host.classList.contains('ot-motion-ready'))host.classList.add('ot-motion-ready');
+   hasPosition=true;
+  };
+  const schedule=()=>{if(!frame)frame=requestAnimationFrame(update)};
+  const lookup=el=>items().find(item=>item===el||item.contains(el))||null;
+  if(preview){
+   host.addEventListener('pointerover',e=>{if(e.pointerType==='mouse'||e.pointerType==='pen'){const next=lookup(e.target);if(next){over=next;schedule()}}});
+   host.addEventListener('pointerout',e=>{if(!host.contains(e.relatedTarget)){over=null;schedule()}else{over=lookup(e.relatedTarget);schedule()}});
+   host.addEventListener('focusin',e=>{focus=lookup(e.target);schedule()});
+   host.addEventListener('focusout',e=>{focus=lookup(e.relatedTarget);schedule()});
+  }
+  const observer=new MutationObserver(schedule);
+  observer.observe(host,{subtree:true,childList:true,attributes:true,attributeFilter:['aria-current','aria-pressed','aria-expanded','hidden']});
+  // Mobile drawer is display:none until opened; watch its class separately.
+  if(kind==='nav')new MutationObserver(schedule).observe(host,{attributes:true,attributeFilter:['class']});
+  const resize=typeof ResizeObserver==='function'?new ResizeObserver(schedule):null;
+  resize?.observe(host);
+  host.addEventListener('scroll',schedule,{passive:true});
+  host.addEventListener('animationend',e=>{if(e.target===host)schedule()});
+  hosts.push({host,schedule,dispose:()=>{observer.disconnect();resize?.disconnect();clearTimeout(settleTimer);cancelAnimationFrame(frame)}});
+  update();
+ };
+ const menu=document.getElementById('menu');
+ if(menu){
+  const company=document.getElementById('kurumsal');
+  const navItems=()=>[...menu.querySelectorAll(':scope > a:not(.mobile-link), :scope > .company > button')];
+  const selected=list=>{
+   if(company?.getAttribute('aria-expanded')==='true')return company;
+   const page=document.body.dataset.page;
+   if(['kurumsal','geri-alim-garantisi','iletisim','sss','aydinlatma-metni','gizlilik-politikasi','cerez-politikasi'].includes(page))return company;
+   const faq=document.getElementById('sorular');
+   if(document.body.dataset.view==='home'&&location.hash==='#sorular'&&faq){
+    const r=faq.getBoundingClientRect();if(r.top<innerHeight*.34&&r.bottom>0)return company;
+   }
+   return list.find(el=>el.getAttribute('aria-current')==='page')||null;
+  };
+  makeTrack(menu,'nav',navItems,selected,true);
+ }
+ for(const id of ['package-list','branch-list']){
+  const el=document.getElementById(id);
+  if(el)makeTrack(el,'choice',()=>[...el.querySelectorAll(':scope > .select-row')],list=>list.find(b=>b.getAttribute('aria-pressed')==='true'));
+ }
+ const tabsRoot=document.getElementById('panel-content');
+ if(tabsRoot){
+  const syncTabs=()=>tabsRoot.querySelectorAll('.tabs').forEach(el=>makeTrack(el,'tabs',()=>[...el.querySelectorAll(':scope > button')],list=>list.find(b=>b.getAttribute('aria-pressed')==='true')));
+  new MutationObserver(syncTabs).observe(tabsRoot,{childList:true});
+  syncTabs();
+ }
+ const refresh=()=>{for(let i=hosts.length-1;i>=0;i--){const item=hosts[i];if(item.host.isConnected)item.schedule();else{item.dispose();hosts.splice(i,1)}}};
+ window.addEventListener('resize',refresh,{passive:true});
+ window.addEventListener('pageshow',refresh);
+ window.addEventListener('hashchange',refresh);
+ motion.addEventListener('change',refresh);
+ finePointer.addEventListener('change',refresh);
+ new MutationObserver(refresh).observe(document.documentElement,{attributes:true,attributeFilter:['data-tone','data-scheme','data-design']});
+ document.fonts?.ready.then(refresh);
+})();
