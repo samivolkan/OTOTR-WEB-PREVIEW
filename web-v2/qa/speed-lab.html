@@ -1,0 +1,25 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><title>OtoTR Speed Lab</title><style>body{margin:0;font:14px system-ui}iframe{border:0;display:block}pre{white-space:pre-wrap}</style><iframe title="Ölçüm ekranı" width="390" height="844"></iframe><p id="status">Running</p><pre id="results"></pre><script>
+const f=document.querySelector('iframe'),status=document.querySelector('#status'),out=document.querySelector('#results');
+const pages=['/','/paketler/','/randevu/','/bursa/nilufer/oto-ekspertiz/','/blog/'],devices=[['mobile',390,844],['desktop',1280,820]],rows=[];
+const delay=ms=>new Promise(r=>setTimeout(r,ms));
+const median=a=>a.filter(x=>x!==null).sort((a,b)=>a-b)[Math.floor(a.filter(x=>x!==null).length/2)]??null;
+const rnd=x=>Number.isFinite(x)?Math.round(x*100)/100:null;
+(async()=>{
+ for(const [device,width,height] of devices){f.width=width;f.height=height;
+ for(const page of pages){for(let run=1;run<=3;run++){
+ await new Promise((resolve,reject)=>{f.onload=resolve;f.onerror=reject;f.src=page+'?speed-lab='+device+'-'+run+'-'+Date.now()});
+ const w=f.contentWindow,perf=w.performance;let lcp=null,cls=0,seenCLS=false;
+ const observers=[];
+ for(const type of ['largest-contentful-paint','layout-shift']){
+ try{const po=new w.PerformanceObserver(list=>{for(const e of list.getEntries()){if(type==='largest-contentful-paint')lcp=e.startTime;else if(!e.hadRecentInput){cls+=e.value;seenCLS=true}}});po.observe({type,buffered:true});observers.push(po)}catch{}
+ }
+ await w.document.fonts.ready;await delay(650);
+ observers.forEach(o=>o.disconnect());
+ const n=perf.getEntriesByType('navigation')[0],paint=perf.getEntriesByType('paint'),resources=perf.getEntriesByType('resource');
+ rows.push({device,page,run,width,ttfb:rnd(n.responseStart-n.startTime),dom:rnd(n.domContentLoadedEventEnd),load:rnd(n.loadEventEnd),fcp:rnd(paint.find(e=>e.name==='first-contentful-paint')?.startTime),lcp:rnd(lcp),cls:seenCLS?rnd(cls):null,transfer:rnd(n.transferSize+resources.reduce((sum,x)=>sum+x.transferSize,0)),requests:resources.length+1});
+ status.textContent=rows.length+' / '+devices.length*pages.length*3;
+ }}}
+ const summary=devices.flatMap(([device])=>pages.map(page=>{const a=rows.filter(x=>x.device===device&&x.page===page);return {device,page,...Object.fromEntries(['ttfb','dom','load','fcp','lcp','cls','transfer','requests'].map(k=>[k,median(a.map(x=>x[k]))]))}}));
+ out.textContent=JSON.stringify({method:'same-origin preview, Chromium, unthrottled, mixed browser cache, 3 runs median; no physical device; no field data',summary,rows},null,2);status.textContent='Complete';f.width=390;f.src='/';
+})().catch(e=>status.textContent=e.stack);
+</script></html>

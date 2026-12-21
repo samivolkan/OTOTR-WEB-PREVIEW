@@ -52,14 +52,26 @@ for(const [file,html] of pages){
   assert.equal(markup.match(/<h1\b/g)?.length,1,file+' h1');
   assert.match(markup,/<select id="appearance">/,file+' tasarım menüsü');
   assert.match(markup,/id="coast-style"/,file+' tema stili');
+  if(route)assert.equal((markup.match(/class="wrap page-breadcrumb crumb"/g)||[]).length,1,file+' ortak sayfa konumu');
+  else {
+    assert.deepEqual([...markup.matchAll(/data-point="(\d+)"/g)].map(m=>Number(m[1])),Array.from({length:10},(_,i)=>i),file+' sıralı araç test noktaları');
+    for(const label of ['Şanzıman Kontrolü','OBD Kontrolü','Yol Testi'])assert(markup.includes(label),file+' '+label);
+    assert.equal((markup.match(/class="point-cycle"/g)||[]).length,1,file+' otomatik sıra kontrolü');
+  }
+  if(route==='blog'){
+    const toolbar=markup.match(/<div class="blog-tools">[\s\S]*?<\/nav>[\s\S]*?id="query-blog"/)?.[0];
+    assert(toolbar&&toolbar.indexOf('category-links')<toolbar.indexOf('id="query-blog"'),file+' kategori yanındaki arama');
+    assert.equal((markup.match(/id="query-blog"/g)||[]).length,1,file+' tek arama alanı');
+  }
   if(route==='iletisim')assert.match(markup,/<a href="tel:\+905527415143" class="btn primary">[^]*?0552 741 51 43<\/a>/,file);
-  if(!route){
+  {
+    assert.match(markup,/id="header-theme"/,file+' masaüstü renk seçici');
     const palettes=Array.from(markup.matchAll(/<div class="tones [^"]+"[^>]*>[\s\S]*?<\/div>/g),m=>m[0]);
-    assert.equal(palettes.length,2,file+' tema sayısı');
+    assert.equal(palettes.length,route?2:4,file+' tema sayısı');
     const all=[['gumus','buz','ada','mercan'],['kiyi','bulut','cam','aksam','klasik']];
     for(const [i,palette] of palettes.entries()){
       const buttons=palette.match(/<button\b[^>]*data-tone="[^"]+"[^>]*>/g)||[];
-      assert.deepEqual(buttons.map(b=>b.match(/data-tone="([^"]+)"/)?.[1]),all[i],file+' renk seçenekleri');
+      assert.deepEqual(buttons.map(b=>b.match(/data-tone="([^"]+)"/)?.[1]),all[i%2],file+' renk seçenekleri');
       for(const b of buttons)assert(b.match(/aria-label="([^"]+)"/)?.[1].trim(),file+' renk adı');
       assert.equal(buttons.filter(b=>b.includes('aria-pressed="true"')).length,1,file+' ilk seçili renk');
     }

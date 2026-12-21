@@ -5,7 +5,7 @@
   const classic=['gumus','buz','ada','mercan','klasik'];
   const skies={kiyi:'#144e5d',bulut:'#273e64',cam:'#184e46',aksam:'#603d44'};
   const valid=t=>classic.includes(t)||Object.hasOwn(skies,t);
-  const initial=root.dataset.tone||'gumus';
+  const initial=root.dataset.tone||'klasik';
   const style=document.getElementById('coast-style');
   const meta=document.querySelector('meta[name="theme-color"]');
   const storage=['localStorage','sessionStorage'];
@@ -24,17 +24,20 @@
   }
   function display(t){
     const coast=!classic.includes(t);
-    root.dataset.design=coast?'kiyi':'klasik';
+    root.dataset.design='kiyi';
+    root.dataset.scheme=coast?'dark':'light';
     root.dataset.palette=coast||t==='klasik'?'kiyi':'klasik';
     root.dataset.tone=t;
-    const media=coast?'all':'not all';
+    const media='all';
     if(style&&style.media!==media)style.media=media;
     if(meta)meta.content=coast?skies[t]:'#ffffff';
     document.querySelectorAll('.tones button[data-tone]').forEach(button=>{
       button.setAttribute('aria-pressed',String(button.dataset.tone===t));
     });
     const select=document.getElementById('appearance');
-    if(select)select.value=t==='klasik'?'gumus':t;
+    if(select)select.value=t;
+    const mobileSelect=document.getElementById('mobile-appearance');
+    if(mobileSelect)mobileSelect.value=t;
   }
   const urlTone=new URL(location.href).searchParams.get('renk');
   // Old preview links are defaults. They never overwrite a later choice.
@@ -53,7 +56,7 @@
     else url.searchParams.delete('renk');
     try{history.replaceState(history.state,'',url)}catch{}
   }
-  let transition,seq=0;
+  let seq=0;
   function choose(t){
     if(!valid(t))return;
     volatile=!remember(t);
@@ -64,18 +67,26 @@
       if(ticket!==seq)return;
       display(t);
       if(focused?.closest('.tones')&&!focused.getClientRects().length)
-        document.querySelector('.tones button[aria-pressed=true]')?.focus({preventScroll:true});
+        [...document.querySelectorAll('.tones button[aria-pressed=true]')].find(b=>b.getClientRects().length)?.focus({preventScroll:true});
     };
-    const different=classic.includes(t)!==classic.includes(root.dataset.tone);
-    if(different&&document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-      transition?.skipTransition();
-      transition=document.startViewTransition(apply);
-    }else apply();
+    apply();
   }
   document.addEventListener('DOMContentLoaded',()=>{
     display(root.dataset.tone);
     document.querySelectorAll('.tones button').forEach(b=>b.onclick=()=>choose(b.dataset.tone||b.dataset.switch));
+    const header=document.getElementById('header-theme');
+    const trigger=document.getElementById('theme-trigger');
+    if(header&&trigger){
+      const setOpen=open=>{header.dataset.open=String(open);trigger.setAttribute('aria-expanded',String(open))};
+      trigger.addEventListener('click',()=>setOpen(header.dataset.open!=='true'));
+      header.addEventListener('click',e=>{
+        if(e.target.closest('.tones button')&&trigger.getClientRects().length){setOpen(false);trigger.focus({preventScroll:true});}
+      });
+      document.addEventListener('click',e=>{if(!header.contains(e.target))setOpen(false)});
+      header.addEventListener('keydown',e=>{if(e.key==='Escape'){setOpen(false);trigger.focus({preventScroll:true});}});
+    }
     document.getElementById('appearance')?.addEventListener('change',e=>choose(e.target.value));
+    document.getElementById('mobile-appearance')?.addEventListener('change',e=>choose(e.target.value));
     document.getElementById('forget')?.addEventListener('click',e=>{
       ++seq;remember(null);volatile=false;updateURL(null);display(initial);
       e.currentTarget.textContent='Tasarım ve renk tercihi sıfırlandı';

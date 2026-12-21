@@ -5,9 +5,9 @@
     <a href="#anasayfa" class="logo" aria-label="OtoTR Ekspertiz ana sayfa"><img src="assets/ototr-logo.svg" width="162" height="48" alt="OtoTR Ekspertiz"></a>
     <nav id="menu" aria-label="Ana menü">
       <a href="#anasayfa" aria-current="page">Ana Sayfa</a>
-      <a href="#paketler">Paketler</a>
+      <a href="#paketler">Ekspertiz Paketleri</a>
       <a href="#subeler">Şubeler</a>
-      <a href="#franchise">Franchise</a>
+      <a href="franchise/">Franchise</a>
       <a href="blog/">Blog</a><div class="company">
         <button id="kurumsal" aria-expanded="false" aria-controls="corporate">Kurumsal <i data-i="chevron"></i></button>
         <div id="corporate" hidden>
@@ -35,24 +35,43 @@
           <img src="assets/hero.webp" alt="Stüdyoda gümüş renkli spor otomobil" fetchpriority="high" width="1536" height="1024">
         </div>
         <div class="points" role="group" aria-label="Araç üzerindeki ekspertiz noktaları">
-          <button class="point bonnet active" data-point="0" aria-label="Kaporta ve boya kontrolünü incele">
+          <button type="button" class="point bonnet active" data-point="0" aria-label="Kaporta ve boya kontrolünü incele" aria-pressed="true">
             <span class="mark"></span><span class="tag"><i data-i="scan"></i>Kaporta &amp; Boya</span>
           </button>
-          <button class="point cabin" data-point="1" aria-label="İç donanım kontrolünü incele">
-            <span class="mark"></span><span class="tag"><i data-i="wheel"></i>İç Donanım</span>
-          </button>
-          <button class="point wheel" data-point="2" aria-label="Fren ve süspansiyon kontrolünü incele">
-            <span class="mark"></span><span class="tag"><i data-i="disc"></i>Fren &amp; Süspansiyon</span>
-          </button>
-          <button class="point motor" data-point="3" aria-label="Motor ve mekanik kontrolünü incele">
+          <button type="button" class="point motor" data-point="1" aria-label="Motor ve mekanik kontrolünü incele" aria-pressed="false">
             <span class="mark"></span><span class="tag"><i data-i="engine"></i>Motor &amp; Mekanik</span>
           </button>
+          <button type="button" class="point gasket" data-point="2" aria-label="Conta kaçak kontrolünü incele" aria-pressed="false">
+            <span class="mark"></span><span class="tag"><i data-i="engine"></i>Conta Kaçak Testi</span>
+          </button>
+          <button type="button" class="point transmission" data-point="3" aria-label="Şanzıman kontrolünü incele" aria-pressed="false">
+            <span class="mark"></span><span class="tag"><i data-i="gearbox"></i>Şanzıman Kontrolü</span>
+          </button>
+          <button type="button" class="point mileage" data-point="4" aria-label="Kilometre kontrolünü incele" aria-pressed="false">
+            <span class="mark"></span><span class="tag"><i data-i="clock"></i>KM Kontrolü</span>
+          </button>
+          <button type="button" class="point obd" data-point="5" aria-label="OBD kontrolünü incele" aria-pressed="false">
+            <span class="mark"></span><span class="tag"><i data-i="diagnostics"></i>OBD Kontrolü</span>
+          </button>
+          <button type="button" class="point cabin" data-point="6" aria-label="İç donanım kontrolünü incele" aria-pressed="false">
+            <span class="mark"></span><span class="tag"><i data-i="wheel"></i>İç Donanım</span>
+          </button>
+          <button type="button" class="point uv" data-point="7" aria-label="Mor ışık kontrolünü incele" aria-pressed="false">
+            <span class="mark"></span><span class="tag"><i data-i="scan"></i>Mor Işık Kontrolü</span>
+          </button>
+          <button type="button" class="point wheel" data-point="8" aria-label="Fren ve süspansiyon kontrolünü incele" aria-pressed="false">
+            <span class="mark"></span><span class="tag"><i data-i="disc"></i>Fren &amp; Süspansiyon</span>
+          </button>
+          <button type="button" class="point road" data-point="9" aria-label="Yol testini incele" aria-pressed="false">
+            <span class="mark"></span><span class="tag"><i data-i="road"></i>Yol Testi</span>
+          </button>
+          <button type="button" class="point-cycle" aria-label="Test noktalarının otomatik sıralamasını duraklat"><span class="cycle-icon" aria-hidden="true">Ⅱ</span><span class="cycle-count" aria-hidden="true">1 / 10</span></button>
         </div>
       </div>
       <div class="wrap hero-inner">
         <div class="hero-copy">
           <div class="kicker"><span class="stripes" aria-hidden="true"></span>Bağımsız Oto Ekspertiz</div>
-          <h1 id="slogan">Tarafsız Rapor.<br><em>Gerçek Güvence.</em></h1>
+          <h1 id="slogan">Tarafsız Rapor,<br><em>Gerçek Güvence</em></h1>
           <p>Kaportadan motora, aracın durumunu<br class="wide"> ölçümler ve fotoğraflarla raporluyoruz.</p>
           <div class="actions">
             <button class="btn primary" data-panel="book"><i data-i="calendar"></i>Randevu Al</button>
@@ -71,21 +90,21 @@
   </section>
   <div class="wrap shortcuts" aria-label="Hızlı erişim">
     <a class="shortcut packages" href="#paketler">
-      <img src="assets/c1.webp" alt="" width="560" height="560">
+      <img src="assets/c1.webp" alt="" width="560" height="560" loading="lazy" decoding="async">
       <div><h2>Ekspertiz Paketleri</h2><p>Kapsam ve fiyatları<br> karşılaştırın.</p><span>Paketleri İncele</span></div>
     </a>
     <a class="shortcut branches" href="#subeler">
-      <img src="assets/nilufer.webp" alt="" width="560" height="560">
+      <img src="assets/nilufer.webp" alt="" width="560" height="560" loading="lazy" decoding="async">
       <div><h2>En Yakın Şube</h2><p>Size en yakın OtoTR<br> şubesini bulun.</p><span>Şube Bul</span></div>
     </a>
     <a class="shortcut partner" href="#franchise">
-      <img src="assets/franchise.webp" alt="" width="620" height="620">
+      <img src="assets/franchise.webp" alt="" width="620" height="620" loading="lazy" decoding="async">
       <div><h2>Franchise</h2><p>OtoTR ailesine kendi<br> şubenizle katılın.</p><span>Başvuru Yap</span></div>
     </a>
   </div>
   <section class="wrap block" id="paketler">
     <div class="section-top">
-      <div><div class="kicker"><span class="stripes"></span>Paketler</div><h2>Ekspertiz paketleri</h2></div>
+      <div><h2>Ekspertiz Paketleri</h2></div>
       <button class="btn secondary compact" data-panel="compare"><i data-i="compare"></i>Paketleri Karşılaştır</button>
     </div>
     <div class="package-layout">
@@ -95,15 +114,15 @@
       </div>
       <div id="package-info" aria-live="polite"></div>
     </div>
+  <aside class="guarantee-band"><i data-i="shield"></i><div><strong>OtoTR 360 Güvence</strong> paketinde <strong>7 gün / 1.000 km geri alım güvencesi</strong> bulunur. Belirli uygunluk şartlarına tabidir; tüm araçları ve durumları kapsamaz, bir sigorta ürünü değildir. <a href="geri-alim-garantisi/">Kapsam ve şartlar →</a></div></aside>
   </section>
   <section id="subeler" class="locations">
     <div class="wrap block">
-      <div class="section-top"><div><div class="kicker"><span class="stripes"></span>Şubeler</div><h2>Size en yakın OtoTR</h2></div>
-        <button class="btn secondary compact" id="locate"><i data-i="location"></i>Konumumu Kullan</button>
+      <div class="section-top"><div><h2>Size en yakın OtoTR</h2></div>
       </div>
       <div class="location-layout">
         <div>
-          <div class="searchbox"><i data-i="search"></i><input id="branch-filter" type="search" placeholder="Şehir veya ilçe arayın" aria-label="Şehir veya ilçe arayın" autocomplete="off"></div>
+          <div class="branch-search-row"><div class="searchbox"><i data-i="search"></i><input id="branch-filter" type="search" placeholder="Şehir veya ilçe arayın" aria-label="Şehir veya ilçe arayın" autocomplete="off"></div><button type="button" class="btn secondary location-icon" id="locate" aria-label="Konumumu kullan, en yakın şubeyi bul" title="Konumumu Kullan"><i data-i="location"></i></button></div>
           <p id="location-message" role="status" hidden></p>
           <div id="branch-list" role="group" aria-label="Şubeler"></div>
         </div>
@@ -125,7 +144,7 @@
   <section id="sorular" class="wrap block faq">
     <div><div class="kicker"><span class="stripes"></span>Yardım</div><h2>Sık sorulan sorular</h2></div>
     <div>
-      <details><summary>Ekspertiz randevumu nasıl alırım?</summary><p>Şubenizi ve paketinizi seçin. Randevu takviminde uygun bir gün ve saat belirleyip iletişim bilgilerinizi girin. Kaydınız onaylandığında randevunuz oluşur.</p><button class="text-action" data-panel="book">Randevu Al</button></details>
+      <details><summary>Ekspertiz randevumu nasıl alırım?</summary><p>Şubenizi ve paketinizi seçin. Randevu talebinizi ilgili şubeye iletin; tarih ve saat şubenizce onaylanır.</p><button class="text-action" data-panel="book">Randevu Al</button></details>
       <details><summary>Ekspertiz öncesinde ne yapmalıyım?</summary><p>Boya ölçümünün sağlıklı yapılabilmesi için aracı temiz ve kuru getirin. Ruhsatı yanınıza alın. Özel bir kontrol bekliyorsanız randevudan önce şubenizle görüşün.</p></details>
       <details><summary>Ekspertiz raporuma nasıl ulaşırım?</summary><p>Tam raporunuzu size gönderilen özel bağlantıdan veya rapordaki QR koddan açın. Rapor numarası ve plakayla kaydın teknik özetini de doğrulayabilirsiniz.</p><button class="text-action" data-panel="report">Online Rapor</button></details>
       <details><summary>Geri alım güvencesi hangi araçlar için geçerli?</summary><p>OtoTR 360 Güvence paketinde araç yaşı en fazla 60 ay, kilometresi en fazla 100.000 olmalıdır. Aracın ve bildirilen kusurun yazılı koşulları da karşılaması gerekir.</p><button class="text-action" data-panel="guarantee">Kapsamı İncele</button></details>

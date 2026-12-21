@@ -1,0 +1,28 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><title>OtoTR Responsive QA</title><p id="status">Running</p><pre id="results"></pre><iframe id="frame" style="border:0" width="390" height="844"></iframe><script>
+const f=document.querySelector('iframe'),results=[],widths=[320,360,390,430,768,1024,1440],pages=['/','/randevu/','/paketler/','/subeler/','/blog/','/bursa/nilufer/oto-ekspertiz/','/rapor-sorgula/','/franchise/','/geri-alim-garantisi/','/iletisim/','/blog/ikinci-el-arac-alirken-ekspertiz-oncesi-yapilmasi-gerekenler/'],themes=['klasik','gumus','buz','ada','mercan','kiyi','bulut','cam','aksam'];
+(async()=>{for(const page of pages){await new Promise(r=>{f.onload=r;f.src=page});let d=f.contentDocument,w=f.contentWindow;await d.fonts.ready;
+for(const theme of themes){let sel=d.querySelector('#appearance');sel.value=theme;sel.dispatchEvent(new w.Event('change',{bubbles:true}));await d.fonts.ready;
+for(const width of widths){f.width=width;let body=d.body;body.getBoundingClientRect();let fail=[];if(body.scrollWidth>width+2){let offenders=[...body.querySelectorAll('*')].filter(e=>{let b=e.getBoundingClientRect();return b.width>0&&b.right>width+3&&w.getComputedStyle(e).position!=='fixed'&&!e.closest('.review-track,.table-box,.imported-content table,.story-carousel,dialog,.photograph,.studio')}).slice(0,8).map(e=>[e.tagName,e.className?.baseVal||e.className,Math.round(e.getBoundingClientRect().right)]);fail.push({overflow:body.scrollWidth,offenders})}
+const branch=[...d.querySelectorAll('.service-branches a')].map(e=>e.getBoundingClientRect());if(branch.length&&width<=760&&new Set(branch.map(r=>Math.round(r.top))).size!==1)fail.push('branch wrap');
+if(width<=920){
+  const menu=d.querySelector('.menu-button'),selector=d.querySelector('#mobile-appearance');
+  if(menu&&selector){menu.click();if(!selector.getClientRects().length||selector.value!==theme)fail.push('mobile theme absent or unsynced'); menu.click();}
+ }
+const header=d.querySelector('.header .bar'),bar=header.getBoundingClientRect(),children=[...header.children].filter(e=>e.getClientRects().length>0);if(children.some(e=>e.getBoundingClientRect().right>width+1))fail.push('header overflow');
+const nav=d.querySelector('.dock'),launcher=d.querySelector('.support-launch');if(width<=760&&nav&&launcher){const a=nav.getBoundingClientRect(),b=launcher.getBoundingClientRect();if(b.bottom>a.top+1)fail.push('support/dock overlap')}
+results.push({page,theme,width,fail});document.querySelector('#status').textContent=results.length+' / '+(pages.length*themes.length*widths.length)
+}}
+}
+f.width=390;await new Promise(r=>{f.onload=r;f.src='/randevu/?sube=kocaeli-gebze-oto-ekspertiz&paket=3'});
+let d=f.contentDocument,w=f.contentWindow,form=d.querySelector('[data-intake]'),branch=form.elements.branchSlug,date=form.elements.preferredDate,time=form.elements.preferredTime,events=[];
+function fire(elem){elem.dispatchEvent(new w.Event('change',{bubbles:true}))}
+date.value='2026-12-27';fire(date);
+events.push({name:'Gebze Sunday closed',pass:time.options.length===1&&d.querySelector('#appointment-hours').textContent.includes('kapalı'),result:d.querySelector('#appointment-hours').textContent});
+date.value='2026-12-26';fire(date);events.push({name:'Gebze Saturday',pass:time.options[1]?.value==='08:30'&&[...time.options].some(o=>o.value==='17:00')});
+branch.value='bursa-inegol-oto-ekspertiz';fire(branch);date.value='2026-12-27';fire(date);
+events.push({name:'Inegol Sunday',pass:time.options[1]?.value==='10:00'&&[...time.options].some(o=>o.value==='15:30')&&![...time.options].some(o=>o.value==='16:00')});
+events.push({name:'Appointment branch dock',pass:d.querySelector('.dock .dial').href==='tel:+905542231516'&&d.querySelector('.dock .chat').href.includes('905542231516?text=')});
+events.push({name:'Preselected package',pass:form.elements.service.selectedIndex===4});
+const mobile=d.querySelector('#mobile-appearance');mobile.value='cam';fire(mobile);events.push({name:'Mobile theme change',pass:d.documentElement.dataset.tone==='cam'&&d.querySelector('#appearance').value==='cam'});
+document.querySelector('#results').textContent=JSON.stringify({total:results.length,failures:results.filter(x=>x.fail.length),functional:events},null,2);document.querySelector('#status').textContent='Complete';})().catch(e=>document.querySelector('#status').textContent=e.stack);
+</script></html>

@@ -15,7 +15,7 @@
 
 ## Veri akışı ve SEO
 
-Tarayıcı ilk açılışta hazır HTML verir ve son yayınları servisten alır. Yeni şube ve yazılar bir sonraki sayfa açılışında bağlantı kazanır. İlk derlemeye kadar yeni detaylar `yayin/` yolunu kullanır. Güncel HTML, kalıcı adresler, şehir sayfaları, yapılandırılmış veri ve site haritası için Node.js 24 ile depo kökünde şu komutları çalıştırın.
+Tarayıcı normal sayfalarda yalnızca yerel statik içerik kullanır. Editörün dinamik `yayin/` önizlemesi CMS servisini kullanır. Yayınlanan yeni içerik, güncellenen şube bilgisi ve arşivlenen yazılar için yeniden derleme ve dağıtım zorunludur. Güncel HTML, kalıcı adresler, şehir sayfaları, yapılandırılmış veri ve site haritası için Node.js 24 ile depo kökünde şu komutları çalıştırın.
 
 ```sh
 node web-v2/build.mjs --refresh
@@ -26,8 +26,8 @@ Değişiklikleri inceleyerek `v2/` ve `web-v2/data/baseline.json` dosyalarını 
 
 ## Geçiş öncesi
 
-- GitHub Pages test sürümünde tüm sayfalar noindex. Üretim için hazırlanan XML, 37 mevcut adresi ve 6 yeni yazıyı içerir. Eski 12 yazı ototr.com arşivinde kalır. Test haritasını Search Console’a göndermeyin.
-- Randevu takvimi, rapor doğrulama, franchise ve iletişim formları ototr.com üzerinde çalışır. Formları tamamlamak gerçek başvuru oluşturabilir. Kurumsal ve hukuki sayfalarda resmî metinlere bağlantılar bulunur.
+- GitHub Pages test sürümünde tüm sayfalar noindex. Üretim için hazırlanan XML, 37 mevcut adresi ve 6 yeni yazıyı içerir. Eski 12 yazı ve 6 yeni rehber yerel HTML olarak yayınlanır. Test haritasını Search Console’a göndermeyin.
+- Randevu ve franchise ön başvuru WhatsApp talebi oluşturur. Güvenli rapor doğrulama ve önceden verilen özel rapor bağlantıları eski sunucuya bağlıdır. Kesin randevu, ERP kaydı ve rapor doğrulama entegrasyonları üretim geçişi için engeldir.
 - Ana alanı bu klasörle doğrudan değiştirmeyin. Formları, doğrulama hizmetlerini, mevcut arşivi ve eski adresleri koruyan bir sunucu yönlendirmesiyle birleştirin. Kalıcı adreslerde eğik çizgi ve HTTPS yönlendirmelerini tekleştirin. Üretimde yayın sonrasında otomatik derleme veya sunucu tarafı içerik üretimi bağlayın.
 - Yetkili ERP kullanıcılarıyla merkez ve şube kabul testi, İnegöl kaydının eşleştirilmesi, yasal metinler, gerçek şube görselleri ve fiyat onayı tamamlandığında üretim alanındaki indeksleme ayarını açın. Yönetim sayfasını daima arama dışında tutun. Rapor bağlantılarını analitiğe aktarmayın.
 - Test ve üretim ortamlarının kimlik doğrulamasını ayırın. Sunucu anahtarlarını tarayıcı dosyalarına veya Git geçmişine eklemeyin. Veritabanı şeması ilk kurulum içindir. Mevcut şemada yeniden çalıştırmayın.

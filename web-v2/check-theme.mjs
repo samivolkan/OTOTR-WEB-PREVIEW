@@ -28,20 +28,22 @@ function mount(initial,query='',blocked=false){
 for(const file of pages){
  const html=fs.readFileSync(path.join(dist,file),'utf8');
  assert.match(html,/theme\.js\?v=[^"]+"><\/script>[\s\S]*?<\/head>/,file);
- const initial=html.match(/<html[^>]*data-tone="(\w+)"/)?.[1]||'gumus';
+ const initial=html.match(/<html[^>]*data-tone="(\w+)"/)?.[1]||'klasik';
+ if(file!=='yonetim/index.html')assert.equal(initial,file.startsWith('kiyi/')?'kiyi':'klasik',file+' varsayılan');
  for(const t of colors){
   local.set('ototr-tone',t);
   const x=mount(initial,'&renk=klasik');
   const coast=['kiyi','cam','aksam','bulut'].includes(t);
   assert.equal(x.root.dataset.tone,t,file);
-  assert.equal(x.root.dataset.design,coast?'kiyi':'klasik',file);
-  assert.equal(x.sheet.media,coast?'all':'not all',file);
-  assert.equal(x.preference.value,t==='klasik'?'gumus':t,file);
+  assert.equal(x.root.dataset.design,'kiyi',file);
+  assert.equal(x.root.dataset.scheme,coast?'dark':'light',file);
+  assert.equal(x.sheet.media,'all',file);
+  assert.equal(x.preference.value,t,file);
  }
 }
 local.clear();
-const x=mount('gumus','&renk=invalid');
-assert.equal(x.root.dataset.tone,'gumus');
+const x=mount('klasik','&renk=invalid');
+assert.equal(x.root.dataset.tone,'klasik');
 for(const t of colors){
  x.controls.change({target:{value:t}});
  assert.equal(local.get('ototr-tone'),t);
@@ -57,7 +59,7 @@ assert.equal(x.root.dataset.tone,'bulut');
 x.controls.click({currentTarget:{}});
 assert.equal(local.has('ototr-tone'),false);
 assert.equal(x.address().searchParams.has('renk'),false);
-assert.equal(x.root.dataset.tone,'gumus');
+assert.equal(x.root.dataset.tone,'klasik');
 const off=mount('kiyi','',true);
 off.controls.change({target:{value:'cam'}});
 assert.equal(off.root.dataset.tone,'cam');
