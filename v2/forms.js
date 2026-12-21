@@ -22,6 +22,18 @@ if(form){
   if([...time.options].some(x=>x.value===selected))time.value=selected;
   setStatus('Şubenin yayınlanan çalışma saatleri: '+range+'. Müsaitlik şube tarafından onaylanır.');
  }
+ if(kind==='franchise'){
+  const region=form.elements.region,province=form.elements.province,district=form.elements.district,status=form.querySelector('#geography-status');
+  let places=null;
+  const reset=(el,label)=>{el.replaceChildren(new Option(label,''));el.disabled=true};
+  const fill=(el,values,label)=>{reset(el,label);for(const v of values)el.add(new Option(v,v));el.disabled=!values.length};
+  const cities=()=>{reset(district,'İlçe seçin');fill(province,places?Object.keys(places).filter(c=>places[c].region===region.value).sort((a,b)=>a.localeCompare(b,'tr')):[],'İl seçin')};
+  const districts=()=>fill(district,places?.[province.value]?.districts||[],'İlçe seçin');
+  region.addEventListener('change',cities);province.addEventListener('change',districts);
+  form.addEventListener('reset',()=>queueMicrotask(()=>{cities()}));
+  const submit=form.querySelector('[type=submit]');submit.disabled=true;
+  fetch(new URL('./assets/turkey-districts.json',import.meta.url)).then(r=>{if(!r.ok)throw Error();return r.json()}).then(data=>{places=data;status.textContent='';cities();submit.disabled=false}).catch(()=>{status.textContent='İl ve ilçe listesi yüklenemedi. Sayfayı yenileyip tekrar deneyin.';region.disabled=true;form.querySelector('[type=submit]').disabled=true});
+ }
  if(kind==='appointment'){
   const p=new URLSearchParams(location.search),b=form.elements.branchSlug,s=form.elements.service,d=form.elements.preferredDate;
   if([...b.options].some(x=>x.value===p.get('sube')))b.value=p.get('sube');

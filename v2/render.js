@@ -63,6 +63,7 @@ export function detail(x,rows,base,known,files=base){
  <div class="kicker"><span class="stripes"></span>${isBranch?'OtoTR Ekspertiz':h(d.category)}</div>
  <h1>${h(x.title)}</h1>${isBranch?'':'<div class="byline">'+h(d.author)+(date?' · '+date:'')+'</div>'}
  <p class="intro">${h(d.intro||x.summary)}</p>${figure(img,d.alt,false,true)}${x.scope&&x.kind==='branch'&&/temsili/i.test(d.alt||'')?'<p class="subnote">'+h(d.alt)+'</p>':''}${x.html?imported(x.html,base,files):paragraphs(x.body)}
+ ${d.category==='Sektörden Haberler'?'<section class="news-comment"><h2>OtoTR yorumu</h2><p>'+h(d.editorComment)+'</p>'+(d.effectiveDate?'<p>Yürürlük tarihi · '+h(d.effectiveDate)+'</p>':'')+(d.sourceDate?'<p>Kaynak yayın tarihi · '+h(d.sourceDate)+'</p>':'')+( /^https:\/\//i.test(d.sourceUrl||'')?'<p>Kaynak · <a class="text-action" href="'+h(d.sourceUrl)+'" rel="noopener noreferrer" target="_blank">'+h(d.sourceName)+'</a></p>':'')+'</section>':''}
  ${d.contentImage?figure(asset(d.contentImage,files),d.caption)+'<p class="subnote">'+h(d.caption)+'</p>':''}
  ${d.services?'<h2>Kontrol kapsamı</h2><p>'+h(d.services)+'</p>':''}
  ${d.facilities?'<h2>Şube olanakları</h2>'+paragraphs(d.facilities):''}

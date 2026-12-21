@@ -45,7 +45,7 @@
     <section id="list" hidden>
       <div class="head">
         <div><div class="label" id="role">Genel merkez</div><h1 tabindex="-1" id="listTitle">Yayın yönetimi</h1></div>
-        <div class="buttons"><button class="btn" id="refresh">Yenile</button><button class="btn red" id="new">Yeni blog yazısı</button></div>
+        <div class="buttons"><button class="btn" id="refresh">Yenile</button><button class="btn red" id="new">Yeni blog yazısı</button><button class="btn red" id="new-news">Yeni sektör haberi</button></div>
       </div>
       <div class="counts">
         <div><span>Yayındaki şubeler</span><strong id="publishedCount"></strong></div>
@@ -85,7 +85,14 @@
             </fieldset>
             <fieldset class="panel" id="blog-fields">
               <legend>Yazı ayarları</legend>
-              <div class="fields"><label>Yazar<input name="author" maxlength="100"></label><label>Kategori<input name="category" maxlength="100"></label>
+              <div class="fields"><label>Yazar<input name="author" maxlength="100"></label><label>Kategori<input name="category" maxlength="100" list="category-options"><datalist id="category-options"><option value="Sektörden Haberler"></datalist></label>
+              <div class="fields span" id="news-fields" hidden>
+               <label>Kaynak adı<input name="sourceName" maxlength="150"></label>
+               <label>Kaynak bağlantısı<input name="sourceUrl" type="url" maxlength="700" placeholder="https://"></label>
+               <label>Kaynak yayın tarihi<input name="sourceDate" type="date"></label>
+               <label>Yürürlük tarihi (varsa)<input name="effectiveDate" type="date"></label>
+               <label class="span">OtoTR yorumu<textarea name="editorComment" rows="4" maxlength="700" placeholder="Bu gelişme araç sahipleri ve ekspertiz açısından ne değiştiriyor?"></textarea></label>
+              </div>
               <label class="span">Yayın tarihi ve saati <input name="publishAt" type="datetime-local" step="60"><small>Türkiye saati. Hemen yayımlamak için boş bırakın. Planlı yazılar seçilen saatten önce ziyaretçilere gösterilmez.</small></label>
               <label class="span">Yazı içi fotoğraf bağlantısı<input type="url" name="contentImage" maxlength="500" placeholder="https://ototr.com/…"></label>
               <label class="span">Yazı içi fotoğraf açıklaması<input name="caption" maxlength="250"></label>

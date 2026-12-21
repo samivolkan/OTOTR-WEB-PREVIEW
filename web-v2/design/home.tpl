@@ -8,7 +8,7 @@
       <a href="#paketler">Ekspertiz Paketleri</a>
       <a href="#subeler">Şubeler</a>
       <a href="franchise/">Franchise</a>
-      <a href="blog/">Yazılar</a><div class="company">
+      <a href="blog/">Blog</a><div class="company">
         <button id="kurumsal" aria-expanded="false" aria-controls="corporate">Kurumsal <i data-i="chevron"></i></button>
         <div id="corporate" hidden>
           <a href="kurumsal/">Hakkımızda</a>
@@ -71,7 +71,7 @@
       <div class="wrap hero-inner">
         <div class="hero-copy">
           <div class="kicker"><span class="stripes" aria-hidden="true"></span>Bağımsız Oto Ekspertiz</div>
-          <h1 id="slogan">Tarafsız Rapor,<br><em>Gerçek Güvence</em></h1>
+          <h1 id="slogan">“Tarafsız Rapor, <em>Gerçek Güvence</em>”</h1>
           <p>Kaportadan motora, aracın durumunu<br class="wide"> ölçümler ve fotoğraflarla raporluyoruz.</p>
           <div class="actions">
             <button class="btn primary" data-panel="book"><i data-i="calendar"></i>Randevu Al</button>
@@ -156,7 +156,7 @@
   <div class="wrap">
     <div class="footer-main">
       <div><a href="#anasayfa" class="logo"><img src="assets/ototr-logo-beyaz.svg" alt="OtoTR Ekspertiz" width="158" height="47" loading="lazy"></a><p>Tarafsız • Şeffaf • Güvenilir</p></div>
-      <div><h3>Hızlı işlemler</h3><a href="randevu/">Randevu Al</a><a href="rapor-sorgula/">Online Rapor</a><a href="paketler/">Ekspertiz Paketleri</a><a href="blog/">Tüm yazılar</a><a href="subeler/">Şubeler</a></div>
+      <div><h3>Hızlı işlemler</h3><a href="randevu/">Randevu Al</a><a href="rapor-sorgula/">Online Rapor</a><a href="paketler/">Ekspertiz Paketleri</a><a href="blog/">Tüm yazılar</a><a href="sektorden-haberler/">Sektörden Haberler</a><a href="subeler/">Şubeler</a></div>
       <div><h3>Kurumsal</h3><a href="kurumsal/">Hakkımızda</a><a href="franchise/">Franchise Başvurusu</a><a href="geri-alim-garantisi/">Geri Alım Güvencesi</a><a href="iletisim/">İletişim</a><a href="sss/">Sık Sorulan Sorular</a></div>
       <div><h3>Genel merkez</h3><a class="call" href="tel:+905527415143">0552 741 51 43</a><a href="mailto:info@ototr.com">info@ototr.com</a><a href="https://wa.me/905527415143" target="_blank" rel="noopener noreferrer">WhatsApp</a><a href="https://www.instagram.com/ototr.ekspertiz/" target="_blank" rel="noopener noreferrer">Instagram</a></div>
     </div>

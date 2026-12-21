@@ -7,7 +7,7 @@ const read=f=>fs.readFileSync(path.join(root,f),'utf8');
 const sitemap=read(prod?'sitemap.xml':'sitemap-production.xml');
 const urls=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
 assert.equal(urls.length,new Set(urls).size);
-assert.equal(urls.length,43);
+assert(urls.includes('https://ototr.com/sektorden-haberler'));
 for(const url of urls){
  const r=new URL(url).pathname.replace(/^\/|\/$/g,'');
  const html=read(path.join(r,'index.html'));

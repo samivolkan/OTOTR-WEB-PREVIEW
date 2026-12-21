@@ -25,7 +25,7 @@ begin
  else
   if (p_payload->>'processingConsent')::boolean is distinct from true then raise exception 'PROCESSING_CONSENT_REQUIRED'; end if;
   insert into public.public_franchise_applications(source,full_name,phone,province,district,application_type,budget,region,has_location,square_meters,note,kvkk_consent,processing_consent,contact_consent,consent_version,payload,request_meta)
-  values('oto-tr.com/web/franchise',p_payload->>'fullName',p_payload->>'phone',p_payload->>'province',p_payload->>'district',p_payload->>'applicationType',p_payload->>'budget',concat_ws(' / ',p_payload->>'province',p_payload->>'district'),p_payload->>'hasLocation',nullif(p_payload->>'squareMeters','')::integer,p_payload->>'note',true,true,coalesce((p_payload->>'contactConsent')::boolean,false),'FR-KVKK-2026-11',p_payload,jsonb_build_object('channel','sites-v2','external_messages',false)) returning id into rid;
+  values('oto-tr.com/web/franchise',p_payload->>'fullName',p_payload->>'phone',p_payload->>'province',p_payload->>'district',p_payload->>'applicationType',p_payload->>'budget',coalesce(nullif(p_payload->>'region',''),concat_ws(' / ',p_payload->>'province',p_payload->>'district')),p_payload->>'hasLocation',nullif(p_payload->>'squareMeters','')::integer,p_payload->>'note',true,true,coalesce((p_payload->>'contactConsent')::boolean,false),'FR-KVKK-2026-11',p_payload,jsonb_build_object('channel','sites-v2','external_messages',false)) returning id into rid;
   ref='WEB-FR-'||upper(left(rid::text,8));
  end if;
  insert into web_private.intake_receipts(request_id,kind,payload_hash,record_id,reference_no) values(p_request_id,p_kind,p_hash,rid,ref);

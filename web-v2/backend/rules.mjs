@@ -15,7 +15,7 @@ export function cleanPage(p,actor,branches,current){
  const slug=clean(p.slug,96),title=clean(p.title,160),summary=clean(p.summary,350),body=clean(p.body,30000);
  ensure(/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)&&slug.length>1&&title.length>=3,'Başlığı ve URL adını kontrol edin.');
  ensure(!current || current.status!=='published'||current.slug===slug,'Yayındaki adresi değiştirmeden önce yönlendirme planı hazırlayın.');
- for(const k of [...generalFields,...(kind==='blog'?['author','category','contentImage','caption']:districtFields)]) details[k]=clean(d[k],['services','transport','regions','questions','gallery'].includes(k)?6000:700);
+ for(const k of [...generalFields,...(kind==='blog'?['author','category','contentImage','caption','sourceUrl','sourceName','sourceDate','effectiveDate','editorComment']:districtFields)]) details[k]=clean(d[k],['services','transport','regions','questions','gallery'].includes(k)?6000:700);
  details.noindex=d.noindex===true;
  if(kind==='blog'){
   details.featured=d.featured===true && !local;
@@ -36,6 +36,12 @@ export function cleanPage(p,actor,branches,current){
   ensure(summary.length>=30 && body.length>=100,'Özet en az 30, içerik en az 100 karakter olmalı.');
   ensure(!details.image||details.alt.length>2,'Görselin alternatif açıklamasını girin.');
   if(kind==='blog')ensure(details.author && details.category,'Yazar ve kategori gerekli.');
+  if(kind==='blog'&&details.category==='Sektörden Haberler'){
+   let url;try{url=new URL(details.sourceUrl)}catch{}
+   ensure(url&&url.protocol==='https:'&&!url.username&&!url.password&&details.sourceName,'Geçerli HTTPS kaynak bağlantısı ve kaynak adı gerekli.');
+   ensure(/^\d{4}-\d{2}-\d{2}$/.test(details.sourceDate)&&(!details.effectiveDate||/^\d{4}-\d{2}-\d{2}$/.test(details.effectiveDate)),'Kaynak ve yürürlük tarihlerini kontrol edin.');
+   ensure(details.editorComment.length>=30,'OtoTR yorumunu en az 30 karakterle yazın.');
+  }
   if(details.contentImage)ensure(details.caption,'İçerik fotoğrafının açıklaması gerekli.');
   if(kind==='branch'&&details.secondPhone)ensure(/^(?:\+?90|0)?[2-5]\d{9}$/.test(details.secondPhone.replace(/[\s()\-]/g,'')),'İkinci telefon numarasını kontrol edin.');
   for(const [k,n] of [['questions',2],['regions',3]])ensure(lines(details[k]).every(l=>l.split('|').length===n&&l.split('|').every(c=>c.trim())),'Soru veya bölge satırlarını kontrol edin.');

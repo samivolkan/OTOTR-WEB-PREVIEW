@@ -1,3 +1,4 @@
+import {turkeyDistricts} from './turkey-districts.ts';
 import {createClient} from 'npm:@supabase/supabase-js@2.57.4';
 const key=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 const db=createClient(Deno.env.get('SUPABASE_URL')!,key,{auth:{persistSession:false}});
@@ -50,9 +51,11 @@ Deno.serve(async(req)=>{
    if(time!=='Fark etmez'&&(min<(weekend?540:510)||min>=(weekend?1020:1110)))return fail('Çalışma saatleri içinde saat seçin.');
    p={...p,branchSlug:s('branchSlug'),service:s('service'),preferredDate:date,preferredTime:time,plate:normal(s('plate',12)),brandModel:s('brandModel',100)};
   }else{
-   const sqm=s('squareMeters'),email=s('email',160);
+   const sqm=s('squareMeters'),email=s('email',160),region=s('region',80),province=s('province',80),district=s('district',80),daily=s('dailyTarget');
+   const geo=(turkeyDistricts as Record<string,{region:string;districts:readonly string[]}>)[province];
+   if(!geo||geo.region!==region||!geo.districts.includes(district)||daily&&(!/^\d{1,5}$/.test(daily)||+daily<1||+daily>10000))return fail('Bölge, il, ilçe ve araç hedefini kontrol edin.');
    if(s('province').length<2||s('district').length<2||x.processingConsent!==true||!/^\S+@\S+\.\S+$/.test(email)||!['Yeni yatırım','Mevcut işletmeyi dönüştürme'].includes(s('applicationType'))||!['Henüz belirlenmedi','Yer araştırıyorum','Yerim hazır'].includes(s('hasLocation'))||sqm&&!/^\d{1,6}$/.test(sqm)||sqm&&(+sqm<1||+sqm>100000))return fail('Başvuru bilgilerini ve izin alanlarını kontrol edin.');
-   p={...p,province:s('province',80),district:s('district',80),applicationType:s('applicationType'),hasLocation:s('hasLocation'),budget:s('budget',80),processingConsent:true,contactConsent:x.contactConsent===true,email,company:s('company',120),location:s('location',250),squareMeters:sqm,start:s('start'),sectorExperience:s('sectorExperience')};
+   p={...p,region,province,district,dailyTarget:daily,applicationType:s('applicationType'),hasLocation:s('hasLocation'),budget:s('budget',80),processingConsent:true,contactConsent:x.contactConsent===true,email,company:s('company',120),location:s('location',250),squareMeters:sqm,start:s('start'),sectorExperience:s('sectorExperience')};
   }
   const result=await db.rpc('ototr_site_submit_v1',{p_kind:kind,p_request_id:s('requestId'),p_hash:await hash(JSON.stringify(p)),p_payload:p});
   if(result.error){

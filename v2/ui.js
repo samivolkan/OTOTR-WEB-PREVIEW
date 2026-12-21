@@ -1,4 +1,4 @@
-import './forms.js?v=20261221-branch-hours';
+import './forms.js?v=20261221-franchise-geography';
 import {frontPosts,branchData,phone,wa,slug,contact,lineup,cards,href,detail,route,h,schema} from './render.js?v=perf-seo-20261221';
 const base=document.body.dataset.root;
 const files=document.body.dataset.files||base;

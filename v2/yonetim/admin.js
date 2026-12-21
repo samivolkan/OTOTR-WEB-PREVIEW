@@ -13,7 +13,7 @@ const roles = {CEO:'CEO',GENERAL_MANAGER:'Genel Müdür',OPERATIONS:'Operasyon',
 const about = ['title','slug','summary','body'];
 const shared = ['questions','shareImage','image','alt','seoTitle','seoDescription'];
 const profile = ['city','district','address','phone','whatsapp','mapsUrl','lat','lon','weekdays','saturday','sunday','bookingId','services','transport','intro','regions','secondPhone','notice','facilities','gallery'];
-const writing = ['author','category','contentImage','caption','publishAt'];
+const writing = ['author','category','contentImage','caption','publishAt','sourceUrl','sourceName','sourceDate','effectiveDate','editorComment'];
 const longDate = new Intl.DateTimeFormat('tr-TR',{dateStyle:'medium',timeZone:'Europe/Istanbul'});
 let data = null, item = null, view = 'branch', demo = false, dirty = false, busy = false, customSlug = false;
 let sessionOwner = '', epoch = 0, counter = 1, currentRows = [], expiration;
@@ -123,6 +123,7 @@ async function load(offline=false){
     $('logout').textContent=demo?'Denemeden çık':'Panelden çık';
     $('role').textContent=manager()?'Şube yönetimi':'Genel merkez';
     $('new').hidden=manager()&&!data.branches.length;
+    $('new-news').hidden=$('new').hidden;
     scopeOptions($('scope-filter'),true);
     showList(login?'':'Liste güncellendi.');
   }catch(e){if(ticket===epoch)note(login?'login-message':'message',e.message,true)}
@@ -193,7 +194,7 @@ function edit(r){
   const local=r.kind==='branch';
   $('list').hidden=true;$('editor').hidden=false;note('message','');
   $('kind').textContent=local?'Şube profili':'Blog yazısı';
-  $('editTitle').textContent=local?place(branch(r.scope)):(r.id?'Yazıyı düzenle':'Yeni blog yazısı');
+  $('editTitle').textContent=local?place(branch(r.scope)):(r.id?'Yazıyı düzenle':r.details?.category==='Sektörden Haberler'?'Yeni sektör haberi':'Yeni blog yazısı');
   $('current-status').replaceChildren(statusTag(scheduled(r)?'scheduled':r.status));
   $('blog-fields').hidden=local;$('branch-fields').hidden=!local;
   scopeOptions($('scope'),false,r.kind);
@@ -211,7 +212,7 @@ function edit(r){
   $('save').textContent=r.status==='published'?'Taslağa al':'Taslağı kaydet';
   $('change').textContent=readOnly()?'Bu kayıt salt okunur.':r.id?'Sürüm '+r.revision:'Yeni kayıt';
   $('access-note').textContent=manager()?'Şube yöneticileri taslak hazırlayabilir. Yayımlama yetkisi genel merkezdedir.':'Yayın öncesi iletişim bilgilerini, kapsamı ve metnin doğruluğunu kontrol edin.';
-  inspect();window.scrollTo(0,0);$('editTitle').focus({preventScroll:true});
+  showNewsFields();inspect();window.scrollTo(0,0);$('editTitle').focus({preventScroll:true});
 }
 function read(){
   const local=item.kind==='branch';
@@ -255,6 +256,12 @@ function checks(v){
     ['scope',!v.scope||isActive(scope),'Pasif şubeye yayın yapılamaz.'],
     ['alt',!d.image||d.alt.length>2,'Fotoğrafın açıklamasını yazın.']
   ];
+  if(!local&&d.category==='Sektörden Haberler'){
+    let url;try{url=new URL(d.sourceUrl)}catch{}
+    publish.push(['sourceUrl',!!url&&url.protocol==='https:'&&!url.username&&!url.password,'Geçerli HTTPS kaynak bağlantısı girin.'],
+      ['sourceName',!!d.sourceName,'Kaynak adını girin.'],['sourceDate',/^\d{4}-\d{2}-\d{2}$/.test(d.sourceDate),'Kaynak yayın tarihini girin.'],
+      ['editorComment',d.editorComment.length>=30,'OtoTR yorumunu en az 30 karakterle yazın.']);
+  }
   if(!local&&v.scope)publish.push(['scope',data.items.some(x=>x.kind==='branch'&&x.scope===v.scope&&x.status==='published'),'Yazıyı yayımlamak için önce şube profilini yayımlayın.']);
   if(local)publish.push(
     ['secondPhone',!d.secondPhone||phoneOK(d.secondPhone),'İkinci telefon numarasını kontrol edin.'],
@@ -319,6 +326,7 @@ function preview(){
       const [h,...rest]=paragraph.split('\n');add('h3',h.slice(3));if(rest.length)add('p',rest.join('\n'));
     }else if(paragraph)add('p',paragraph);
   }
+  if(d.category==='Sektörden Haberler'){add('h3','OtoTR yorumu');add('p',d.editorComment);add('p',[d.sourceName,d.sourceDate,d.effectiveDate,d.sourceUrl].filter(Boolean).join(' · '),'note');}
   if(d.contentImage){pic(d.contentImage,d.caption);if(d.caption)add('p',d.caption,'note')}
   if(v.kind==='branch'){
     add('h3','Şube bilgileri');
@@ -366,6 +374,7 @@ $('try').onclick=()=>load(true);
 $('logout').onclick=()=>{if(!busy&&allowLeave())leave(demo?'Deneme sona erdi. Örnek veriler temizlendi.':undefined)};
 $('back').onclick=()=>{if(!busy&&allowLeave())showList()};
 $('refresh').onclick=()=>load(demo);
+$('new-news').onclick=()=>edit({kind:'blog',scope:manager()?data.branches[0]?.id:null,status:'draft',details:{author:'OtoTR',category:'Sektörden Haberler'}});
 $('new').onclick=()=>edit({kind:'blog',scope:manager()?data.branches[0]?.id:($('scope-filter').value&&$('scope-filter').value!=='*'&&view==='blog'?$('scope-filter').value:null),status:'draft',details:{author:'OtoTR'}});
 $('rows').onclick=e=>{const b=e.target.closest('button[data-index]');if(b&&currentRows[+b.dataset.index])edit(currentRows[+b.dataset.index])};
 $('preview').onclick=preview;$('close').onclick=()=>$('modal').close();
@@ -376,6 +385,8 @@ for(const b of document.querySelectorAll('[data-type]'))b.onclick=()=>{
   view=b.dataset.type;$('status').value='';$('query').value='';$('scope-filter').value='*';note('message','');render();
 };
 $('status').onchange=render;$('scope-filter').onchange=render;$('query').oninput=render;
+function showNewsFields(){ $('news-fields').hidden=field('category').value.trim()!=='Sektörden Haberler'; }
+field('category').addEventListener('input',showNewsFields);
 form.onsubmit=e=>e.preventDefault();
 form.oninput=e=>{
   if(!item||readOnly())return;
