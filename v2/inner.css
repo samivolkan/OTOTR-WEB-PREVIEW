@@ -621,3 +621,12 @@ body[data-view=home] :is(#paketler,#subeler,#franchise,#sorular){scroll-margin-t
 
 .panel-form textarea{width:100%;resize:vertical;min-height:110px;font:inherit;border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--ink);background:var(--white)}
 .feedback-consent{display:flex;align-items:start;gap:8px;font-size:.9rem}.feedback-consent a{color:var(--brand);text-decoration:underline}.feedback-result{overflow-wrap:anywhere}
+
+/* Keep header geometry stable before and after the icon module initializes. */
+.header .bar i[data-i] { display:block;width:1.25rem;height:1.25rem;flex:none }
+.header .phone i[data-i] { width:19px;height:19px }
+.header .header-actions .btn i[data-i] { width:1.32em;height:1.32em }
+.header .company>button i[data-i] { width:15px }
+@media(min-width:921px) {
+  .header .bar nav>a:not(.mobile-link), .header .bar .company>button { font-weight:600!important }
+}
