@@ -14,7 +14,7 @@ export function variants(page,base,route,revision){
      'data-tone="kiyi" data-design="kiyi" data-palette="kiyi" data-scheme="dark"':
      'data-tone="klasik" data-design="kiyi" data-palette="kiyi" data-scheme="light"')
    .replace('data-root="','data-files="'+files+'" data-root="')
-   .replace(/(href|src)="((?:\.\.?\/)+)(assets\/|design\.css|portal\.css|ui\.js|config\.js|support\.js|support\.css)/g,(_,key,path,item)=>key+'="'+files+item)
+   .replace(/(href|src)="((?:\.\.?\/)+)(assets\/|design\.css|portal\.css|news\.css|ui\.js|config\.js|support\.js|support\.css)/g,(_,key,path,item)=>key+'="'+files+item)
    .replace(/srcset="([^"]+)"/g,(_,list)=>'srcset="'+list.replace(/(?:\.\.?\/)*assets\//g,files+'assets/')+'"')
    .replace('</head>',`<link id="coast-style" rel="stylesheet" href="${files}kiyi.css${revision}" media="all">
 <link rel="stylesheet" href="${files}inner.css${revision}"><script src="${files}theme.js${revision}"></script></head>`)
