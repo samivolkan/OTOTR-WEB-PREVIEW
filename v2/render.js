@@ -20,6 +20,16 @@ const figure=(src,alt,card=false,primary=false)=>{
  return `<figure><img src="${h(src)}"${responsive} alt="${h(alt)}" width="${v?v[0]:1000}" height="${v?v[1]:560}" decoding="async" loading="${primary?'eager':'lazy'}"${primary?' fetchpriority="high"':''}></figure>`;
 };
 const pairs=text=>String(text||'').split('\n').filter(x=>x.includes('|')).map(x=>x.split('|').map(h));
+function serviceAreaSection(d){
+ const areas=Array.isArray(d.serviceAreas)?d.serviceAreas:[];
+ if(!areas.length||!d.address)return '';
+ const links=areas.map(({name:area},i)=>'<a href="#hizmet-bolgesi-'+i+'">'+h(area)+'</a>').join('');
+ const entries=areas.map(({name:area,origin},i)=>{
+  const directions='https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(origin+', T\u00fcrkiye')+'&destination='+encodeURIComponent(d.address);
+  return '<div class="service-area-entry" id="hizmet-bolgesi-'+i+'"><h3>'+h(area)+'</h3><p>Bu bölgeden şubeye gelmek için adresi kontrol edip yol tarifi alabilirsiniz.</p><a class="text-action" href="'+h(directions)+'" target="_blank" rel="noopener noreferrer">Yol tarifi al</a></div>';
+ }).join('');
+ return '<section class="service-areas" aria-labelledby="hizmet-bolgeleri"><h2 id="hizmet-bolgeleri">Hizmet bölgeleri</h2><p>Çevre bölgelerden gelen ziyaretçiler için şube ulaşım seçenekleri.</p><nav class="service-area-links" aria-label="Hizmet bölgeleri">'+links+'</nav>'+entries+'</section>';
+}
 function questions(d){return pairs(d.questions).map(([q,...a])=>`<details><summary>${q}</summary><p>${a.join(' ')}</p></details>`).join('')}
 export const phone=s=>'tel:+'+mobile(s);
 export const wa=s=>'https://wa.me/'+mobile(s);
@@ -58,7 +68,7 @@ export function detail(x,rows,base,known,files=base){
  ${d.facilities?'<h2>Şube olanakları</h2>'+paragraphs(d.facilities):''}
  ${d.gallery?'<div class="photos">'+d.gallery.split('\n').filter(s=>s.includes('|')).map(row=>{const [src,alt]=row.split('|').map(s=>s.trim());return figure(asset(src,files),alt)}).join('')+'</div>':''}
  ${d.transport?'<h2>Ulaşım</h2>'+paragraphs(d.transport):''}
- ${pairs(d.regions).map(([area,time,how])=>'<h3>'+area+'</h3><p>'+[time,how].filter(Boolean).join(' · ')+'</p>').join('')}
+${isBranch?serviceAreaSection(d):''}
  ${questions(d)}${imported(d.supplementalHtml,base,files)}<div class="morelinks">${other}<a href="${base}paketler/">Paketleri karşılaştırın</a><a href="${base}rapor-sorgula/">Raporunuza ulaşın</a></div>
  </article>${b?contact(b):'<aside class="office editorial-help"><h2>Ekspertiz öncesi</h2><p>İhtiyacınıza uygun paketi karşılaştırıp şubenizi seçin.</p><button class="btn primary" data-panel="book">Randevu Al</button><div><a href="'+base+'subeler/">Şubeler</a><a href="'+base+'paketler/">Fiyatlar</a></div></aside>'}</div>
  ${links.length?'<section class="related"><h2>'+(isBranch?'Şubeden ve merkezden':'İlgili rehberler')+'</h2><div class="stories">'+cards(links,base,known,files,true)+'</div></section>':''}</div>`

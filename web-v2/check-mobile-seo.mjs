@@ -4,7 +4,7 @@ import path from 'node:path';
 const root=process.argv[2]||'dist';
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const readState=html=>JSON.parse(html.match(/<script id="public-data" type="application\/json">([\s\S]*?)<\/script>/)[1]);
-const files=fs.readdirSync(root,{recursive:true}).filter(p=>path.basename(p)==='index.html'&&!p.includes('yonetim/'));
+const files=fs.readdirSync(root,{recursive:true}).filter(p=>path.basename(p)==='index.html'&&!p.split(path.sep).includes('yonetim'));
 let total=0;
 for(const file of files){
  const html=read(file),s=readState(html);

@@ -1,0 +1,76 @@
+{
+  "bursa-nilufer-oto-ekspertiz": [
+    {
+      "name": "Osmangazi",
+      "origin": "Osmangazi, Bursa"
+    },
+    {
+      "name": "Mudanya",
+      "origin": "Mudanya, Bursa"
+    },
+    {
+      "name": "Yıldırım",
+      "origin": "Yıldırım, Bursa"
+    },
+    {
+      "name": "Görükle",
+      "origin": "Görükle, Bursa"
+    },
+    {
+      "name": "Özlüce",
+      "origin": "Özlüce, Bursa"
+    }
+  ],
+  "bursa-inegol-oto-ekspertiz": [
+    {
+      "name": "Yenişehir",
+      "origin": "Yenişehir, Bursa"
+    },
+    {
+      "name": "Keles",
+      "origin": "Keles, Bursa"
+    },
+    {
+      "name": "Bozüyük",
+      "origin": "Bozüyük, Bilecik"
+    },
+    {
+      "name": "Domaniç",
+      "origin": "Domaniç, Kütahya"
+    }
+  ],
+  "kocaeli-gebze-oto-ekspertiz": [
+    {
+      "name": "Gebze Merkez",
+      "origin": "Gebze, Kocaeli"
+    },
+    {
+      "name": "Çayırova",
+      "origin": "Çayırova, Kocaeli"
+    },
+    {
+      "name": "Şekerpınar",
+      "origin": "Şekerpınar, Çayırova, Kocaeli"
+    },
+    {
+      "name": "Darıca",
+      "origin": "Darıca, Kocaeli"
+    },
+    {
+      "name": "Dilovası",
+      "origin": "Dilovası, Kocaeli"
+    },
+    {
+      "name": "Tuzla",
+      "origin": "Tuzla, İstanbul"
+    },
+    {
+      "name": "Pendik",
+      "origin": "Pendik, İstanbul"
+    },
+    {
+      "name": "Güzeller",
+      "origin": "Güzeller, Gebze, Kocaeli"
+    }
+  ]
+}

@@ -8,7 +8,7 @@ const src=path.dirname(fileURLToPath(import.meta.url));
 const dist=path.resolve(src,fs.existsSync(path.join(src,'../dist/theme.js'))?'../dist':'../v2');
 const script=new vm.Script(fs.readFileSync(path.join(dist,'theme.js'),'utf8'));
 const colors=['kiyi','cam','aksam','bulut','klasik','gumus','buz','ada','mercan'];
-const pages=fs.readdirSync(dist,{recursive:true}).filter(file=>path.basename(file)==='index.html');
+const pages=fs.readdirSync(dist,{recursive:true}).map(file=>file.split(path.sep).join('/')).filter(file=>path.basename(file)==='index.html');
 const local=new Map();
 const storage={getItem:key=>local.get(key),setItem:(k,v)=>local.set(k,v),removeItem:key=>local.delete(key)};
 function mount(initial,query='',blocked=false){
