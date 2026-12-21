@@ -53,11 +53,11 @@ const baseTags={'@context':'https://schema.org','@type':'Organization','@id':ori
 baseTags.subOrganization=branches.filter(b=>!b.details.noindex).map(b=>({'@id':origin+route(b)+'#branch'}));
 const website={'@context':'https://schema.org','@type':'WebSite','@id':origin+'#website',url:origin,name:'OtoTR Ekspertiz',inLanguage:'tr-TR',publisher:{'@id':origin+'#ototr'}};
 const ld=o=>JSON.stringify(o).replaceAll('<','\\u003c');
-const title=(t,desc)=>`<div class="inner-hero"><div class="inside wrap page-title"><nav class="crumb" aria-label="Sayfa konumu"><a href="./">Ana Sayfa</a><span aria-hidden="true">/</span><span>${h(t)}</span></nav><h1>${h(t)}</h1><p class="intro">${h(desc)}</p></div></div>`;
+const title=(t,desc)=>`<div class="inner-hero"><div class="inside wrap page-title"><nav class="crumb" aria-label="Sayfa konumu"><a href="./">Ana Sayfa</a><span aria-hidden="true">/</span><span>${h(t)}</span></nav><h1>${h(t)}</h1>${desc?'<p class="intro">'+h(desc)+'</p>':''}</div></div>`;
 const primary=(group,btn)=>`<button class="btn primary" data-panel="${group}">${btn}</button>`;
 const placeList=`<div class="lineup wrap">${lineup(items,'',known)}</div>`;
 const compactPlaces='<div class="wrap morelinks service-branches">'+branches.map(b=>'<a href="'+route(b)+'/">'+h(b.details.city)+' · '+h(b.details.district)+'</a>').join('')+'</div>';
-const frontNews=`<section class="wrap block headlines"><div class="section-top"><div><div class="kicker"><span class="stripes"></span>OtoTR Blog</div><h2>Ekspertiz rehberi</h2></div><a class="btn secondary compact" href="blog/">Tüm Yazılar</a></div><div id="news" class="stories">${cards(frontPosts(art),'',known)}</div></section>`;
+const frontNews=`<section class="wrap block headlines"><div class="section-top"><div><div class="kicker"><span class="stripes"></span>OtoTR Yazıları</div><h2>Ekspertiz rehberi</h2></div><a class="btn secondary compact" href="blog/">Tüm Yazılar</a></div><div id="news" class="stories">${cards(frontPosts(art),'',known)}</div></section>`;
 const pricing=`<div class="package-overview">${[['Temel','6.500','Kaporta ve boya, motor, mekanik ve OBD taraması'],['Uzman','7.500','Fren, süspansiyon, airbag ve kilometre kontrolü'],['Dolu Dolu','12.500','Motor aşınma, mor ışık, duman testi ve Tramer 360'],['360 Güvence','17.500','Uygun araçlar için 7 gün veya 1.000 km geri alım güvencesi']].map(([t,p,d])=>`<div><div class="package-summary-line"><b>${t}</b>${t==='Dolu Dolu'?'<span class="popular-badge">En Çok Tercih Edilen</span>':''}<b class="rate">${p} TL</b></div><p>${d}</p></div>`).join('')}</div>`;
 const branchFallback=branches.map(b=>'<a class="select-row" href="'+route(b)+'/"><span class="copy">'+h(b.details.district)+'<small>'+h(b.details.city)+'</small></span><span class="text-action">Şubeyi incele</span></a>').join('');
 const home=core.replace('<div id="branch-list" role="group" aria-label="Şubeler"></div>','<div id="branch-list" role="group" aria-label="Şubeler">'+branchFallback+'</div>').replace('<section id="franchise"',frontNews+'<section id="franchise"')+customerReviews()+importedSection('uzmanlik-rehberi',formatHomeInfo(migrated.pages['home-info']));
@@ -94,7 +94,7 @@ function generate(routePath,t,desc,main,extra={}){
  const graph=record?schema(record,origin,assetOrigin):routePath?{'@context':'https://schema.org','@type':routePath==='blog'?'CollectionPage':routePath==='iletisim'?'ContactPage':routePath==='kurumsal'?'AboutPage':'WebPage',name:t,description:desc,url:canonical,publisher:{'@id':origin+'#ototr'}}:baseTags;
  const trail=[['Ana Sayfa',origin]];
  if(record?.kind==='branch')trail.push(['Şubeler',origin+'subeler'],[record.details.city,origin+slug(record.details.city)+'/oto-ekspertiz']);
- else if(record?.kind==='blog'||routePath.startsWith('blog/kategori/'))trail.push(['Blog',origin+'blog']);
+ else if(record?.kind==='blog'||routePath.startsWith('blog/kategori/'))trail.push(['Tüm yazılar',origin+'blog']);
  if(routePath)trail.push([record?.title||t,canonical]);
  const directory=routePath==='subeler'?branches:branches.filter(b=>routePath===slug(b.details.city)+'/oto-ekspertiz');
  const directoryList=directory.length?{'@context':'https://schema.org','@type':'ItemList','@id':canonical+'#branches',name:'OtoTR şubeleri',itemListElement:directory.filter(b=>!b.details.noindex).map((b,i)=>({'@type':'ListItem',position:i+1,item:{'@id':origin+route(b)+'#branch',url:origin+route(b),name:b.title}}))}:null;
@@ -105,8 +105,10 @@ function generate(routePath,t,desc,main,extra={}){
  if(!routePath)bar=bar.replace('href="subeler/"','href="#subeler"');
  if(record?.kind==='branch'&&scoped)bar=bar.replace('href="subeler/"','href="'+h(scoped.details.mapsUrl)+'" target="_blank"').replace('class="drive-label">Şubeler','class="drive-label">Yol Tarifi');
  if(routePath){
-  const labels={paketler:'Ekspertiz Paketleri',subeler:'Şubeler',franchise:'Franchise',sss:'Sık Sorulan Sorular',blog:'OtoTR Blog',yayin:'OtoTR Yayınları'};
-  const pageLabel=labels[routePath]||record?.title||main.match(/<h1[^>]*>([^<]+)<\/h1>/)?.[1]||t.split(' | ')[0];
+  const labels={paketler:'Ekspertiz Paketleri',subeler:'Şubeler',franchise:'Franchise',sss:'Sık Sorulan Sorular',blog:'Tüm yazılar',yayin:'OtoTR Yayınları'};
+  const categoryLabel=routePath.startsWith('blog/kategori/')?archive.find(x=>'blog/kategori/'+x.categorySlug===routePath)?.category:null;
+  const decodeHeading=value=>value.replace(/&(amp|lt|gt|quot|#39);/g,(_,key)=>({amp:'&',lt:'<',gt:'>',quot:'"', '#39':"'"}[key]));
+  const pageLabel=labels[routePath]||record?.title||categoryLabel||decodeHeading(main.match(/<h1[^>]*>([^<]+)<\/h1>/)?.[1]||h(t.split(' | ')[0]));
   const parentTrail=trail.slice(1,-1);
   const breadcrumb='<nav class="wrap page-breadcrumb crumb" aria-label="Sayfa konumu"><a href="./">Ana Sayfa</a>'+parentTrail.map(([name,url])=>'<span aria-hidden="true">/</span><a href="'+h(url.slice(origin.length))+'/">'+h(name)+'</a>').join('')+'<span aria-hidden="true">/</span><span aria-current="page">'+h(pageLabel)+'</span></nav>';
   main=main.replace(/<nav class="crumb"[^>]*>[\s\S]*?<\/nav>/g,'').replace(/<div class="crumb"[^>]*>[\s\S]*?<\/div>/g,'');
@@ -161,15 +163,15 @@ function blogToolbar(routePath){
  const groups=new Map(archive.map(x=>[x.categorySlug,x.category]));
  const link=(path,label)=>'<a href="'+path+'/"'+(routePath===path?' aria-current="page"':'')+'>'+h(label)+'</a>';
  const links=link('blog','Tüm yazılar')+Array.from(groups,([slug,title])=>link('blog/kategori/'+slug,title)).join('');
- return '<div class="wrap blog-toolbar-wrap"><div class="blog-tools"><nav class="morelinks category-links" aria-label="Blog kategorileri">'+links+'</nav><form class="searchbox" role="search" action="blog/" method="get"><i data-i="search"></i><input type="search" id="query-blog" name="q" placeholder="Yazılarda ara" aria-label="Yazılarda ara"><button type="submit" class="blog-search-submit">Ara</button>'+(routePath==='blog'?'<span id="story-count" role="status"></span>':'')+'</form></div></div>';
+ return '<div class="wrap blog-toolbar-wrap"><div class="blog-tools"><nav class="morelinks category-links" aria-label="Yazı kategorileri">'+links+'</nav><form class="searchbox" role="search" action="blog/" method="get"><i data-i="search"></i><input type="search" id="query-blog" name="q" placeholder="Yazılarda ara" aria-label="Yazılarda ara"><button type="submit" class="blog-search-submit">Ara</button>'+(routePath==='blog'?'<span id="story-count" role="status"></span>':'')+'</form></div></div>';
 }
 const blogSearch='<div class="searchbox"><i data-i="search"></i><input type="search" id="query-blog" placeholder="Yazılarda ara" aria-label="Yazılarda ara"><span id="story-count" role="status"></span></div>';
 const oldLinks=posts=>cards(posts,'',known,'',true);
 const groups=new Map(archive.map(x=>[x.categorySlug,x.category]));
 const nav=Array.from(groups).map(([s,t])=>'<a href="blog/kategori/'+s+'/">'+h(t)+'</a>').join('');
-generate('blog','Oto Ekspertiz Blogu ve Şube Rehberleri | OtoTR','İkinci el araç alımında boya, mekanik ve arıza taraması konularını keşfedin. OtoTR genel merkezinden ve şubelerinden güncel rehberleri okuyun.',title('OtoTR Blog','Araç alımından rapor teslimine kadar uzmanların yanıtlarını ve şubelerden yerel bilgileri okuyun.')+`<div class="wrap blog-index"><section class="blog-section"><h2>Güncel rehberler</h2><div id="news" class="stories editorial-grid">${cards(art,'',known,'',true)}</div></section><section class="blog-section"><div class="section-top"><h2>OtoTR arşivi</h2><a class="text-action" href="yazar/esat-dereligil/">Esat Dereligil’in yazıları</a></div><div class="stories archive-grid">${oldLinks(archivePosts)}</div></section></div>`);
-for(const [s,t] of groups)generate('blog/kategori/'+s,t+' | OtoTR Blog',t+' kategorisinde ikinci el araç, ekspertiz ve araç alım rehberleri.',title(t,'OtoTR Blog')+'<div class="wrap stories archive archive-grid">'+oldLinks(archivePosts.filter(p=>p.details.categorySlug===s))+'</div>');
-generate('yazar/esat-dereligil','Esat Dereligil | OtoTR Blog','OtoTR Blog üzerinde Esat Dereligil imzasıyla yayımlanan yazıları inceleyin.',title('Esat Dereligil','OtoTR Blog yazıları') + importedSection('yazar-bilgisi',migrated.pages['yazar/esat-dereligil'])+'<div class="wrap stories archive archive-grid">'+oldLinks(archivePosts.filter(p=>/dereligil/i.test(p.details.author)))+'</div>');
+generate('blog','Oto Ekspertiz Blogu ve Şube Rehberleri | OtoTR','İkinci el araç alımında boya, mekanik ve arıza taraması konularını keşfedin. OtoTR genel merkezinden ve şubelerinden güncel rehberleri okuyun.',title('Tüm yazılar','')+`<div class="wrap blog-index"><section class="blog-section"><h2>Güncel rehberler</h2><div id="news" class="stories editorial-grid">${cards(art,'',known,'',true)}</div></section><section class="blog-section"><div class="section-top"><h2>OtoTR arşivi</h2><a class="text-action" href="yazar/esat-dereligil/">Esat Dereligil’in yazıları</a></div><div class="stories archive-grid">${oldLinks(archivePosts)}</div></section></div>`);
+for(const [s,t] of groups)generate('blog/kategori/'+s,t+' | OtoTR Yazıları',t+' kategorisinde ikinci el araç, ekspertiz ve araç alım rehberleri.',title(t,'')+'<div class="wrap stories archive archive-grid">'+oldLinks(archivePosts.filter(p=>p.details.categorySlug===s))+'</div>');
+generate('yazar/esat-dereligil','Esat Dereligil | OtoTR Yazıları','OtoTR Yazıları üzerinde Esat Dereligil imzasıyla yayımlanan yazıları inceleyin.',title('Esat Dereligil','') + importedSection('yazar-bilgisi',migrated.pages['yazar/esat-dereligil'])+'<div class="wrap stories archive archive-grid">'+oldLinks(archivePosts.filter(p=>/dereligil/i.test(p.details.author)))+'</div>');
 const cityGuide=markup=>markup.replace(/<div class="import-table-wrap">[\s\S]*?<\/table>\s*<\/div>/,'').replace('Aşağıdaki tablo üç bilgiyi yan yana gösterir.','Yukarıda her şubenin adresi, çalışma saatleri ve telefonu yer alır.');
 for(const city of new Set(branches.map(x=>x.details.city))){
  const group=branches.filter(x=>x.details.city===city);
