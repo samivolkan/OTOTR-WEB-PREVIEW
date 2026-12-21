@@ -701,3 +701,18 @@ html[data-scheme=light] #menu[data-ot-motion="nav"]{--ot-motion-ink:var(--brand)
 @media(min-width:921px){
  html[data-scheme=dark] #menu.ot-motion-moving{--ot-motion-surface:#ffffff29;--ot-motion-ink:#fff;--ot-motion-shadow:inset 0 0 0 1px #ffffff29}
 }
+
+/* OtoTR Motion — upper navigation, 320 ms. */
+@media(min-width:921px){
+ #menu.ot-nav-ready{position:relative;isolation:isolate}
+ #menu>.ot-nav-marker{position:absolute;left:0;top:0;z-index:0;pointer-events:none;opacity:0;border-radius:999px;background:var(--white,#fff);box-shadow:0 3px 12px #18243420;transition:transform 320ms cubic-bezier(.22,.78,.25,1),width 320ms cubic-bezier(.22,.78,.25,1),opacity 120ms ease!important}
+ #menu>.ot-nav-marker.visible{opacity:1}
+ #menu>.ot-nav-marker.instant{transition:none!important}
+ #menu.ot-nav-ready>a:not(.mobile-link),#menu.ot-nav-ready>.company>button{position:relative;z-index:1;background:transparent!important;box-shadow:none!important;color:inherit!important}
+ #menu.ot-nav-ready>.company{z-index:2}
+ #menu.ot-nav-ready>a:not(.mobile-link):after{display:none!important}
+ #menu.ot-nav-ready>a.ot-nav-hot,#menu.ot-nav-ready>.company>button.ot-nav-hot{color:var(--brand)!important}
+ html[data-scheme=dark] #menu>.ot-nav-marker{background:#ffffff29;box-shadow:inset 0 0 0 1px #ffffff29}
+ html[data-scheme=dark] #menu.ot-nav-ready>a.ot-nav-hot,html[data-scheme=dark] #menu.ot-nav-ready>.company>button.ot-nav-hot{color:#fff!important}
+}
+@media(prefers-reduced-motion:reduce){#menu>.ot-nav-marker{transition:none!important}}

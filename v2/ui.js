@@ -560,22 +560,6 @@ if(reviewSection){
   hosts.push({host,schedule,dispose:()=>{observer.disconnect();resize?.disconnect();clearTimeout(settleTimer);cancelAnimationFrame(frame)}});
   update();
  };
- const menu=document.getElementById('menu');
- if(menu){
-  const company=document.getElementById('kurumsal');
-  const navItems=()=>[...menu.querySelectorAll(':scope > a:not(.mobile-link), :scope > .company > button')];
-  const selected=list=>{
-   if(company?.getAttribute('aria-expanded')==='true')return company;
-   const page=document.body.dataset.page;
-   if(['kurumsal','geri-alim-garantisi','iletisim','sss','aydinlatma-metni','gizlilik-politikasi','cerez-politikasi'].includes(page))return company;
-   const faq=document.getElementById('sorular');
-   if(document.body.dataset.view==='home'&&location.hash==='#sorular'&&faq){
-    const r=faq.getBoundingClientRect();if(r.top<innerHeight*.34&&r.bottom>0)return company;
-   }
-   return list.find(el=>el.getAttribute('aria-current')==='page')||null;
-  };
-  makeTrack(menu,'nav',navItems,selected,true);
- }
  for(const id of ['package-list','branch-list']){
   const el=document.getElementById(id);
   if(el)makeTrack(el,'choice',()=>[...el.querySelectorAll(':scope > .select-row')],list=>list.find(b=>b.getAttribute('aria-pressed')==='true'));
@@ -594,4 +578,44 @@ if(reviewSection){
  finePointer.addEventListener('change',refresh);
  new MutationObserver(refresh).observe(document.documentElement,{attributes:true,attributeFilter:['data-tone','data-scheme','data-design']});
  document.fonts?.ready.then(refresh);
+})();
+
+// OtoTR Motion — top navigation only.
+(()=>{
+ const menu=document.getElementById('menu');if(!menu||menu.dataset.navMotion)return;
+ menu.dataset.navMotion='1';
+ const desktop=matchMedia('(min-width:921px)'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const items=[...menu.querySelectorAll(':scope > a:not(.mobile-link), :scope > .company > button')];
+ const marker=document.createElement('span');marker.className='ot-nav-marker';marker.setAttribute('aria-hidden','true');menu.prepend(marker);
+ let over=null,focus=null,positioned=false,frame=0;
+ const current=()=>{
+  const selected=items.find(el=>el.getAttribute('aria-current')==='page');if(selected)return selected;
+  const page=document.body.dataset.page;
+  return ['kurumsal','geri-alim-garantisi','iletisim','sss','aydinlatma-metni','gizlilik-politikasi','cerez-politikasi'].includes(page)?document.getElementById('kurumsal'):null;
+ };
+ const update=()=>{
+  frame=0;
+  const target=desktop.matches?(over||focus||current()):null;
+  if(!target||!target.getClientRects().length){marker.classList.remove('visible');positioned=false;return}
+  const r=target.getBoundingClientRect(),h=menu.getBoundingClientRect();
+  if(!positioned||reduced.matches)marker.classList.add('instant');
+  marker.style.transform='translate3d('+(r.left-h.left-menu.clientLeft)+'px,'+(r.top-h.top-menu.clientTop)+'px,0)';
+  marker.style.width=r.width+'px';marker.style.height=r.height+'px';
+  items.forEach(el=>el.classList.toggle('ot-nav-hot',el===target));
+  menu.classList.add('ot-nav-ready');marker.classList.add('visible');
+  if(!positioned){positioned=true;requestAnimationFrame(()=>marker.classList.remove('instant'))}
+ };
+ const schedule=()=>{if(!frame)frame=requestAnimationFrame(update)};
+ items.forEach(el=>{
+  el.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){over=el;schedule()}});
+  el.addEventListener('focus',()=>{focus=el.matches(':focus-visible')?el:null;schedule()});
+ });
+ menu.addEventListener('pointerleave',()=>{over=null;schedule()});
+ menu.addEventListener('focusout',()=>{focus=null;schedule()});
+ menu.addEventListener('pointerdown',()=>{focus=null;schedule()});
+ new MutationObserver(schedule).observe(menu,{subtree:true,attributes:true,attributeFilter:['aria-current']});
+ if(typeof ResizeObserver==='function')new ResizeObserver(schedule).observe(menu);
+ desktop.addEventListener('change',schedule);reduced.addEventListener('change',schedule);
+ addEventListener('resize',schedule,{passive:true});addEventListener('pageshow',schedule);
+ document.fonts?.ready.then(schedule);update();
 })();
