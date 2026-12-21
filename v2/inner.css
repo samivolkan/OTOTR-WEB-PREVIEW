@@ -556,7 +556,7 @@ body[data-view=home] .imported-section{margin-block:20px 36px}
 #uzmanlik-rehberi .home-guide-2>div>div:last-child>div>div{margin:12px 0;display:flex;gap:10px;align-items:start}
 #uzmanlik-rehberi .home-guide-5 ol li{margin-bottom:7px}#uzmanlik-rehberi .home-guide-5 ol li>b{margin-right:8px;color:var(--brand)}
 .story strong.story-read-button,body[data-view=inside] .story strong.story-read-button{display:inline-flex;align-items:center;justify-content:center;align-self:flex-start;min-height:34px;padding:6px 13px;border:1px solid var(--brand);color:var(--brand);background:transparent;border-radius:8px;font-size:.82rem;font-weight:700;line-height:1.2;white-space:nowrap}
-.story:hover .story-read-button,.story:focus-visible .story-read-button{color:#fff!important;background:var(--brand)}
+.story:hover strong.story-read-button,.story:focus-visible strong.story-read-button,body[data-view=inside] .story:hover strong.story-read-button,body[data-view=inside] .story:focus-visible strong.story-read-button{color:#fff;background:var(--brand);border-color:var(--brand)}
 .customer-reviews{margin-block:clamp(30px,5vw,66px);padding:clamp(20px,3.5vw,44px);border-radius:24px;border:1px solid var(--line);background:var(--inner-surface,#fff);min-width:0}
 .reviews-heading{display:flex;align-items:end;justify-content:space-between;gap:20px}
 .review-source-label{font-size:.82rem;color:var(--brand);text-transform:uppercase;letter-spacing:.06em;font-weight:750}
@@ -614,3 +614,7 @@ body[data-view=home] :is(#paketler,#subeler,#franchise,#sorular){scroll-margin-t
 .appointment-hours{padding:12px 14px;margin:-6px 0 12px;border:1px solid var(--line);border-radius:12px;background:var(--soft);font-weight:600;color:var(--ink)}
 
 .service-area-links{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0 1.5rem}.service-area-links a{border:1px solid currentColor;border-radius:1.5rem;padding:.4rem .8rem;text-decoration:none}.service-area-links a:hover,.service-area-links a:focus-visible{text-decoration:underline}.service-area-entry{border-top:1px solid #8885;padding:.75rem 0;scroll-margin-top:6rem}
+
+.blog-toolbar-wrap{margin-bottom:clamp(20px,3vw,40px)}
+.blog-tools .blog-search-submit{border:1px solid var(--line);border-radius:8px;padding:5px 10px;background:var(--inner-surface);color:var(--ink);font:inherit;font-size:.8rem;cursor:pointer}
+.blog-tools .blog-search-submit:hover,.blog-tools .blog-search-submit:focus-visible{border-color:var(--brand);color:var(--brand)}

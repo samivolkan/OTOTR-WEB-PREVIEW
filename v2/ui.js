@@ -379,7 +379,7 @@ function populate(rows){
 let marked=false;
 branchList?.addEventListener('click',e=>{if(e.target.closest('[data-branch]'))marked=true});
 function filterArticles(){
- const q=$('#query-blog');if(!q)return;
+ const q=$('#query-blog');if(!q||document.body.dataset.page!=='blog')return;
  const match=normalize(q.value.trim());let n=0;
  for(const a of $$('.story')){
   const show=normalize(a.innerText||a.textContent).includes(match);
@@ -388,7 +388,12 @@ function filterArticles(){
  for(const section of $$('.blog-section'))section.hidden=!$('.story:not([hidden])',section);
  $('#story-count').textContent=n? n+' yazı':'Bu arama için yazı bulunamadı.';
 }
-$('#query-blog')?.addEventListener('input',filterArticles);
+const blogQuery=$('#query-blog');
+if(blogQuery&&document.body.dataset.page==='blog'){
+ blogQuery.value=new URLSearchParams(location.search).get('q')||'';
+ blogQuery.addEventListener('input',filterArticles);
+}
+
 if(!state.branch&&(!branchList||branchInfo?.hidden))setDock();
 else setDock(branches.find(b=>b.id===(state.branch||branchId)));
 // The mobile contact bar follows the branch selected on the appointment form.
