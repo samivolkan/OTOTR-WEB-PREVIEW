@@ -630,3 +630,11 @@ body[data-view=home] :is(#paketler,#subeler,#franchise,#sorular){scroll-margin-t
 @media(min-width:921px) {
   .header .bar nav>a:not(.mobile-link), .header .bar .company>button { font-weight:600!important }
 }
+
+/* Keep navigation and section jumps stationary across pages. */
+html { scroll-behavior:auto!important }
+.header, .header :is(nav, a, button) { transition:none!important;animation:none!important }
+.header :is(a, button):hover { transform:none!important }
+html[data-scheme=light] body[data-view=home] .header { background:#fff;backdrop-filter:none }
+html[data-scheme=dark] body[data-view=home] .header { background-color:var(--sky);backdrop-filter:none }
+.hero-copy h1 em { font-style:italic;white-space:nowrap }

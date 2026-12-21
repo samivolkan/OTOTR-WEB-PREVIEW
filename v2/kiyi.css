@@ -122,8 +122,8 @@ dialog[open]{animation:coastOpen .41s var(--ease)}
  .hero-copy,.gateways,.inside,.faq details[open] p{animation:rise .68s var(--ease)}
  .studio{animation:settle 1.1s var(--ease)}
  #package-info>*,#branch-info>*{animation:rise .36s var(--ease)}
- @view-transition{navigation:auto}
- ::view-transition-old(root){animation-duration:.24s}::view-transition-new(root){animation-duration:.38s}
+ @view-transition{navigation:none}
+
 }
 @media(max-width:920px){
  :root{--header:74px}

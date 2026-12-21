@@ -10,8 +10,11 @@ const $ = (q,el=document)=>el.querySelector(q);
 const $$ = (q,el=document)=>[...el.querySelectorAll(q)];
 // Native fragment navigation keeps the current document and selection intact.
 function goSection(id){
- if(location.hash==='#'+id)document.getElementById(id)?.scrollIntoView();
- else location.hash=id;
+ const target=document.getElementById(id);
+ if(!target)return;
+ const url=new URL(location.href);url.hash=id;
+ if(location.hash!==url.hash)history.pushState(history.state,'',url.href);
+ target.scrollIntoView({behavior:'instant',block:'start'});
 }
 const drawn = {
   phone:'<path d="M6.3 3H4a2 2 0 0 0-2 2.2C3 14 10 21 18.8 22a2 2 0 0 0 2.2-2v-2.4a2 2 0 0 0-1.4-1.9l-3.1-1a2 2 0 0 0-2 .5L13 16.6A16 16 0 0 1 7.4 11L9 9.5a2 2 0 0 0 .4-2l-1.1-3A2 2 0 0 0 6.3 3Z"/>',
@@ -64,6 +67,12 @@ let chosen=2, branchId=state.branch||branches[0]?.id, currentPoint=0;
 const header=$('.header'), nav=$('#menu'), menuButton=$('.menu-button'), corp=$('#corporate'), corpButton=$('#kurumsal');
 function openCorp(value){corp.hidden=!value;corpButton.setAttribute('aria-expanded',value)}
 function openNav(value){nav.classList.toggle('open',value);menuButton.setAttribute('aria-expanded',value);menuButton.setAttribute('aria-label',value?'Menüyü kapat':'Menüyü aç');if(!value)openCorp(false)}
+nav.addEventListener('click',e=>{
+ const a=e.target.closest('a[href^="#"]');
+ if(!a||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+ const id=a.getAttribute('href').slice(1);
+ if(document.getElementById(id)){e.preventDefault();openNav(false);goSection(id);syncNav()}
+});
 menuButton.onclick=()=>openNav(!nav.classList.contains('open'));
 corpButton.onclick=()=>openCorp(corp.hidden);
 document.addEventListener('click',event=>{
