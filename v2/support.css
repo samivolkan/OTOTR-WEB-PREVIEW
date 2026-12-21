@@ -13,3 +13,5 @@
 .support-choice{background:white}
 .support-choice>span:nth-child(2){flex:1}
 .support-choice:focus-visible,.support-launch:focus-visible,.support-prompts button:focus-visible{outline:2px solid #be001c;outline-offset:3px}
+
+.support-launch[aria-expanded="false"]::before{content:"Yapay Zeka";position:absolute;bottom:calc(100% + 5px);left:50%;transform:translateX(-50%);white-space:nowrap;font-family:inherit;font-size:11px;line-height:1.2;font-weight:700;color:#c40019;pointer-events:none}
