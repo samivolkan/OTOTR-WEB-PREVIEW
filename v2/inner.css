@@ -1052,20 +1052,21 @@ html[data-scheme=dark] body[data-view=home] .header.scrolled{background:var(--sk
  body[data-view=home] .hero-stage{padding-top:0}
 }
 
-/* Reserve each desktop navigation slot on every public page. */
+
+/* Keep the original roomy navigation while locking its metrics across routes. */
 @media(min-width:921px){
  .header #menu{
-  display:grid;grid-template-columns:76px 145px 70px 88px 54px 100px;
-  align-items:center;gap:0;height:52px;padding:5px;flex:none;
+  display:flex;align-items:center;gap:clamp(4px,.65vw,12px);
+  height:52px;padding:5px 10px;flex:none;width:max-content;
  }
  .header #menu>a:not(.mobile-link),.header #menu>.company>button{
   display:flex;align-items:center;justify-content:center;
-  width:100%;height:40px;padding:0 4px;line-height:1.2;
-  font-size:.92rem;font-weight:600!important;letter-spacing:-.025em;
+  height:40px;padding:0 clamp(9px,1.05vw,18px);
+  font-size:.95rem;font-weight:600!important;line-height:1.2;
+  letter-spacing:-.025em;white-space:nowrap;
  }
- .header #menu>.company{width:100%}
 }
-@media(min-width:921px) and (max-width:1099px){
- .header #menu{grid-template-columns:68px 128px 63px 78px 48px 87px}
- .header #menu>a:not(.mobile-link),.header #menu>.company>button{font-size:.85rem}
+@media(min-width:921px) and (max-width:1199px){
+ .header #menu{gap:3px;padding:5px 7px}
+ .header #menu>a:not(.mobile-link),.header #menu>.company>button{padding:0 9px;font-size:.9rem}
 }
