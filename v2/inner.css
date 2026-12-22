@@ -716,3 +716,11 @@ html[data-scheme=light] #menu[data-ot-motion="nav"]{--ot-motion-ink:var(--brand)
  html[data-scheme=dark] #menu.ot-nav-ready>a.ot-nav-hot,html[data-scheme=dark] #menu.ot-nav-ready>.company>button.ot-nav-hot{color:#fff!important}
 }
 @media(prefers-reduced-motion:reduce){#menu>.ot-nav-marker{transition:none!important}}
+
+/* Branch finder: compact search and aligned detail panel. */
+.branch-search-row input::placeholder{color:var(--muted);opacity:.8}
+@media(min-width:761px){
+ .location-layout{align-items:start}
+ #branch-info{align-self:stretch;justify-content:flex-start}
+ #branch-info .actions a[href]{flex:0 0 auto}
+}
