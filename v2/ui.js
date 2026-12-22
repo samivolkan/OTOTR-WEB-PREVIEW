@@ -32,6 +32,7 @@ const drawn = {
   pin:'<path d="M20 10c0 5.4-8 12-8 12S4 15.4 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/>',
   search:'<circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/>',
   store:'<path d="M4 12v9h16v-9M2 9l2-6h16l2 6M2 9a3.33 3.33 0 0 0 6.67 0 3.33 3.33 0 0 0 6.66 0A3.33 3.33 0 0 0 22 9ZM8.67 9l.8-6m5.86 6-.8-6M9.5 21v-6h5v6"/>',
+  whatsapp:'<path d="M20.5 11.5a8.5 8.5 0 0 1-12.7 7.4L3 20.5l1.6-4.7a8.5 8.5 0 1 1 15.9-4.3Z"/><path d="m8.5 8.5 1.4 2.4-.8 1.1c1 1.8 2.1 2.8 4 3.5l1-1 2.4 1.1c-.2 1.5-1 2-2.3 1.8-3.6-.6-7-3.8-7.4-7.1-.1-.8.5-1.6 1.7-1.8Z"/>',
   close:'<path d="m6 6 12 12M18 6 6 18"/>',
   done:'<path d="m5 12 5 5L20 7"/>',
   map:'<path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2V5Zm6-2v16m6-14v16"/>',
@@ -144,7 +145,7 @@ function selectBranch(id){
  $$('[data-branch]').forEach(el=>el.setAttribute('aria-pressed',Number(el.dataset.branch)===id));
  const record=records.find(x=>x.kind==='branch'&&+x.details.bookingId===id);
  branchInfo.hidden=false;
- branchInfo.innerHTML='<h3>'+h(b.city)+' '+h(b.town)+'</h3><p>'+h(b.address)+'</p><p class="hours">Hafta içi '+h(b.hours)+'<br>'+h(b.weekend)+'</p><div class="actions">'+button('Randevu Al','book')+'<a class="btn secondary" href="'+h(b.map)+'" target="_blank" rel="noopener noreferrer">'+icon('map')+'Yol Tarifi</a></div><div class="morelinks branch-links"><a href="'+href(record,base,known)+'">Şube detayları</a><a class="branch-call" href="'+phone(b.phone)+'" aria-label="'+h(b.town)+' şubesini ara, '+h(b.phone)+'">'+icon('phone')+'<span>Ara<small>'+h(b.phone)+'</small></span></a><a href="'+homeWhatsAppLink(b.wa)+'" target="_blank" rel="noopener noreferrer">WhatsApp</a></div>';
+ branchInfo.innerHTML='<h3>'+h(b.city)+' '+h(b.town)+'</h3><p>'+h(b.address)+'</p><p class="hours">Hafta içi '+h(b.hours)+'<br>'+h(b.weekend)+'</p><div class="actions">'+button('Randevu Al','book')+'<a class="btn secondary" href="'+h(b.map)+'" target="_blank" rel="noopener noreferrer">'+icon('map')+'Yol Tarifi</a></div><div class="morelinks branch-links"><a href="'+href(record,base,known)+'">'+icon('store')+'<span>Şube detayları</span></a><a class="branch-call" href="'+phone(b.phone)+'" aria-label="'+h(b.town)+' şubesini ara, '+h(b.phone)+'">'+icon('phone')+'<span>Ara<small>'+h(b.phone)+'</small></span></a><a href="'+homeWhatsAppLink(b.wa)+'" target="_blank" rel="noopener noreferrer">'+icon('whatsapp')+'<span>WhatsApp</span></a></div>';
 }
 function renderBranches(nearest=false){
  if(!branchFilter)return;
@@ -464,30 +465,54 @@ async function refreshPublic(){
  }
 
 
-// Review carousel: mobile swipe, accessible controls and automatic advance.
-// Pause on interaction, focus, visibility changes or reduced-motion preferences.
+// Branch-filtered review carousel.
 const reviewSection=document.querySelector('.customer-reviews');
 if(reviewSection){
- const track=reviewSection.querySelector('.review-track'),cards=[...track.querySelectorAll('.customer-review')],dots=[...reviewSection.querySelectorAll('[data-review-dot]')];
+ const track=reviewSection.querySelector('.review-track'),all=[...reviewSection.querySelector('.review-data').content.querySelectorAll('.customer-review')];
+ const tabs=[...reviewSection.querySelectorAll('[data-review-branch]')],dots=reviewSection.querySelector('.review-dots');
+ const pauseButton=reviewSection.querySelector('[data-review-pause]'),map=reviewSection.querySelector('[data-review-map]');
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
- let current=0,pausedUntil=0,stopped=false;
- const offset=i=>cards[i].offsetLeft-cards[0].offsetLeft;
- const max=()=>Math.max(0,track.scrollWidth-track.clientWidth);
- const lastIndex=()=>Math.max(0,cards.findIndex((_,i)=>offset(i)>=max()-3));
- const updateDots=()=>dots.forEach((d,j)=>{d.hidden=j>lastIndex();j===current?d.setAttribute('aria-current','true'):d.removeAttribute('aria-current')});
- const select=i=>{const count=lastIndex()+1;current=(i+count)%count;track.scrollTo({left:Math.min(offset(current),max()),behavior:reduced.matches?'instant':'smooth'});updateDots();};
- const pause=()=>{pausedUntil=Date.now()+12000};
- const pauseButton=reviewSection.querySelector('[data-review-pause]');
- pauseButton.addEventListener('click',()=>{stopped=!stopped;pauseButton.setAttribute('aria-pressed',String(stopped));pauseButton.setAttribute('aria-label',stopped?'Otomatik geçişi başlat':'Otomatik geçişi duraklat');pauseButton.textContent=stopped?'▶':'Ⅱ';});
- updateDots();addEventListener('resize',()=>{current=Math.min(current,lastIndex());updateDots()});
- reviewSection.querySelector('[data-review-prev]').addEventListener('click',()=>{pause();select(current-1)});
- reviewSection.querySelector('[data-review-next]').addEventListener('click',()=>{pause();select(current+1)});
- dots.forEach((d,i)=>d.addEventListener('click',()=>{pause();select(i)}));
- track.addEventListener('pointerdown',pause,{passive:true});track.addEventListener('wheel',pause,{passive:true});
- let debounce;
- track.addEventListener('scroll',()=>{clearTimeout(debounce);debounce=setTimeout(()=>{const x=track.scrollLeft;let closest=0;for(let i=1;i<cards.length;i++){if(Math.abs(Math.min(offset(i),max())-x)<Math.abs(Math.min(offset(closest),max())-x))closest=i;}current=closest;dots.forEach((d,j)=>j===current?d.setAttribute('aria-current','true'):d.removeAttribute('aria-current'));},180)},{passive:true});
- const timer=setInterval(()=>{if(stopped||reduced.matches||document.hidden||reviewSection.matches(':hover,:focus-within')||Date.now()<pausedUntil)return;const b=reviewSection.getBoundingClientRect();if(b.bottom<0||b.top>innerHeight)return;select(track.scrollLeft>=max()-3?0:current+1)},6500);
- addEventListener('pagehide',()=>clearInterval(timer),{once:true});
+ let branch='all',index=0,stopped=false,pausedUntil=0,touchX=null,timer;
+ const groups=['nilufer','inegol','gebze'].map(key=>all.filter(c=>c.dataset.branch===key));
+ const mixed=Array.from({length:Math.max(...groups.map(g=>g.length))},(_,i)=>groups.flatMap(g=>g[i]?[g[i]]:[])).flat();
+ const rows=()=>branch==='all'?mixed:all.filter(c=>c.dataset.branch===branch);
+ const visibleCount=()=>matchMedia('(max-width:760px)').matches?1:matchMedia('(max-width:1050px)').matches?2:3;
+ const pause=()=>{pausedUntil=Date.now()+9000};
+ function draw(animate=false){
+  const list=rows(),count=Math.min(visibleCount(),list.length);
+  if(!list.length)return;
+  index=(index+list.length)%list.length;
+  track.replaceChildren(...Array.from({length:count},(_,n)=>list[(index+n)%list.length]));
+  if(animate&&!reduced.matches){track.classList.remove('review-enter');void track.offsetWidth;track.classList.add('review-enter')}
+  map.href=list[index].querySelector('.review-origin').href;
+  [...dots.children].forEach((d,i)=>i===index?d.setAttribute('aria-current','true'):d.removeAttribute('aria-current'));
+ }
+ function makeDots(){
+  dots.replaceChildren(...rows().map((_,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',(i+1)+'. yorum');b.onclick=()=>{pause();index=i;draw(true)};return b}));
+ }
+ const move=step=>{index+=step;draw(true)};
+ tabs.forEach(t=>t.addEventListener('click',()=>{branch=t.dataset.reviewBranch;index=0;tabs.forEach(b=>b.setAttribute('aria-pressed',String(b===t)));pausedUntil=0;makeDots();draw(true)}));
+ pauseButton.onclick=()=>{stopped=!stopped;pauseButton.setAttribute('aria-pressed',String(stopped));pauseButton.setAttribute('aria-label',stopped?'Otomatik geçişi başlat':'Otomatik geçişi duraklat');pauseButton.textContent=stopped?'▶':'Ⅱ';pausedUntil=0};
+ reviewSection.querySelector('[data-review-prev]').onclick=()=>{pause();move(-1)};
+ reviewSection.querySelector('[data-review-next]').onclick=()=>{pause();move(1)};
+ track.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();pause();move(e.key==='ArrowLeft'?-1:1)}});
+ track.addEventListener('touchstart',e=>{touchX=e.changedTouches[0].clientX;pause()},{passive:true});
+ track.addEventListener('touchend',e=>{if(touchX===null)return;const delta=e.changedTouches[0].clientX-touchX;if(Math.abs(delta)>40)move(delta<0?1:-1);touchX=null},{passive:true});
+ addEventListener('resize',()=>draw());
+ makeDots();draw();
+ let inView=false;
+ const stopTimer=()=>{clearInterval(timer);timer=null};
+ const syncTimer=()=>{
+  if(!inView||document.hidden||reduced.matches||stopped){stopTimer();return}
+  if(!timer)timer=setInterval(()=>{if(Date.now()<pausedUntil||track.matches(':hover,:focus-within')||document.activeElement?.matches(':focus-visible'))return;move(1)},3000);
+ };
+ const observer=new IntersectionObserver(entries=>{inView=entries[0].isIntersecting;syncTimer()});
+ observer.observe(reviewSection);
+ document.addEventListener('visibilitychange',syncTimer);
+ reduced.addEventListener('change',syncTimer);
+ pauseButton.addEventListener('click',syncTimer);
+ addEventListener('pagehide',stopTimer);
+ addEventListener('pageshow',syncTimer);
 }
 
 // OtoTR Motion — layout-neutral selection feedback; no navigation interception.
@@ -631,3 +656,47 @@ if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!matchMedia('(prefers
   card.style.setProperty('--spot-y',(e.clientY-r.top)+'px');
  },{passive:true});
 }
+
+
+// Blog category indicator.
+(()=>{
+ const nav=document.querySelector('.blog-tools .category-links');if(!nav)return;
+ const links=[...nav.querySelectorAll('a')],mark=document.createElement('span');
+ mark.className='blog-motion-marker';mark.setAttribute('aria-hidden','true');nav.prepend(mark);
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');let hover=null,focus=null,placed=false;
+ function place(){const a=hover||focus||links.find(x=>x.getAttribute('aria-current')==='page');
+  if(!a){mark.hidden=true;return}mark.hidden=false;
+  const r=a.getBoundingClientRect(),n=nav.getBoundingClientRect();if(!r.width)return;
+  mark.classList.toggle('instant',!placed||reduced.matches);
+  mark.style.transform='translate3d('+(r.left-n.left+nav.scrollLeft-nav.clientLeft)+'px,'+(r.top-n.top+nav.scrollTop-nav.clientTop)+'px,0)';
+  mark.style.width=r.width+'px';mark.style.height=r.height+'px';nav.classList.add('blog-motion-ready');
+  if(!placed){placed=true;requestAnimationFrame(()=>mark.classList.remove('instant'))}
+ }
+ links.forEach(a=>{a.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){hover=a;place()}});a.addEventListener('focus',()=>{focus=a.matches(':focus-visible')?a:null;place()})});
+ nav.addEventListener('pointerleave',()=>{hover=null;place()});nav.addEventListener('focusout',()=>{focus=null;place()});
+ new ResizeObserver(place).observe(nav);document.fonts?.ready.then(place);addEventListener('pageshow',place);place();
+})();
+
+// Button feedback and card tilt use the existing page styles.
+(()=>{
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ document.addEventListener('pointerdown',e=>{
+  const b=e.target.closest('.btn');if(!b||reduced.matches||e.button!==0)return;
+  const r=b.getBoundingClientRect(),w=document.createElement('span');w.className='ot-ripple';w.setAttribute('aria-hidden','true');
+  w.style.left=(e.clientX-r.left)+'px';w.style.top=(e.clientY-r.top)+'px';w.style.setProperty('--diameter',Math.hypot(r.width,r.height)*2+'px');
+  b.append(w);w.addEventListener('animationend',()=>w.remove(),{once:true});setTimeout(()=>w.remove(),900);
+ },{passive:true});
+ if(matchMedia('(hover:hover) and (pointer:fine)').matches){
+  document.addEventListener('pointermove',e=>{
+   const card=e.target.closest('#package-list .select-row,.franchise');if(!card||reduced.matches)return;
+   const r=card.getBoundingClientRect();card.style.setProperty('--tilt-x',((e.clientY-r.top)/r.height-.5)*-4+'deg');card.style.setProperty('--tilt-y',((e.clientX-r.left)/r.width-.5)*4+'deg');
+  },{passive:true});
+  document.addEventListener('pointerout',e=>{const card=e.target.closest('#package-list .select-row,.franchise');if(card&&!card.contains(e.relatedTarget)){card.style.removeProperty('--tilt-x');card.style.removeProperty('--tilt-y')}});
+ }
+ if(reduced.matches||!('IntersectionObserver' in window))return;
+ const observer=new IntersectionObserver(entries=>entries.forEach(({target, isIntersecting})=>{
+  if(!isIntersecting)return;observer.unobserve(target);const end=Number(target.dataset.countTo),start=performance.now();
+  const tick=now=>{const t=Math.min(1,(now-start)/650);target.textContent=Math.round(end*(1-(1-t)**3)).toLocaleString('tr-TR');if(t<1&&!reduced.matches)requestAnimationFrame(tick);else target.textContent=end.toLocaleString('tr-TR')};requestAnimationFrame(tick);
+ }),{threshold:.4});
+ document.querySelectorAll('[data-count-to]').forEach(el=>observer.observe(el));
+})();
