@@ -1051,3 +1051,21 @@ html[data-scheme=dark] body[data-view=home] .header.scrolled{background:var(--sk
 @media(max-width:920px){
  body[data-view=home] .hero-stage{padding-top:0}
 }
+
+/* Reserve each desktop navigation slot on every public page. */
+@media(min-width:921px){
+ .header #menu{
+  display:grid;grid-template-columns:76px 145px 70px 88px 54px 100px;
+  align-items:center;gap:0;height:52px;padding:5px;flex:none;
+ }
+ .header #menu>a:not(.mobile-link),.header #menu>.company>button{
+  display:flex;align-items:center;justify-content:center;
+  width:100%;height:40px;padding:0 4px;line-height:1.2;
+  font-size:.92rem;font-weight:600!important;letter-spacing:-.025em;
+ }
+ .header #menu>.company{width:100%}
+}
+@media(min-width:921px) and (max-width:1099px){
+ .header #menu{grid-template-columns:68px 128px 63px 78px 48px 87px}
+ .header #menu>a:not(.mobile-link),.header #menu>.company>button{font-size:.85rem}
+}

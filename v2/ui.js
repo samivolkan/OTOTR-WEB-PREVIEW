@@ -612,7 +612,7 @@ if(reviewSection){
  const desktop=matchMedia('(min-width:921px)'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const items=[...menu.querySelectorAll(':scope > a:not(.mobile-link), :scope > .company > button')];
  const marker=document.createElement('span');marker.className='ot-nav-marker';marker.setAttribute('aria-hidden','true');menu.prepend(marker);
- let over=null,focus=null,positioned=false,frame=0;
+ let over=null,focus=null,positioned=false,frame=0,motion=false;
  const current=()=>{
   const selected=items.find(el=>el.getAttribute('aria-current')==='page');if(selected)return selected;
   const page=document.body.dataset.page;
@@ -623,26 +623,29 @@ if(reviewSection){
   const target=desktop.matches?(over||focus||current()):null;
   if(!target||!target.getClientRects().length){marker.classList.remove('visible');positioned=false;return}
   const r=target.getBoundingClientRect(),h=menu.getBoundingClientRect();
-  if(!positioned||reduced.matches)marker.classList.add('instant');
+  marker.classList.toggle('instant',!positioned||!motion||reduced.matches);
+  motion=false;
   marker.style.transform='translate3d('+(r.left-h.left-menu.clientLeft)+'px,'+(r.top-h.top-menu.clientTop)+'px,0)';
   marker.style.width=r.width+'px';marker.style.height=r.height+'px';
   items.forEach(el=>el.classList.toggle('ot-nav-hot',el===target));
   menu.classList.add('ot-nav-ready');marker.classList.add('visible');
-  if(!positioned){positioned=true;requestAnimationFrame(()=>marker.classList.remove('instant'))}
+  positioned=true;
  };
- const schedule=()=>{if(!frame)frame=requestAnimationFrame(update)};
+ const schedule=(animate=false)=>{motion=motion||animate===true;if(!frame)frame=requestAnimationFrame(update)};
  items.forEach(el=>{
-  el.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){over=el;schedule()}});
-  el.addEventListener('focus',()=>{focus=el.matches(':focus-visible')?el:null;schedule()});
+  el.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&over!==el){over=el;schedule(true)}});
+  el.addEventListener('focus',()=>{focus=el.matches(':focus-visible')?el:null;schedule(!!focus)});
  });
- menu.addEventListener('pointerleave',()=>{over=null;schedule()});
+ menu.addEventListener('pointerleave',()=>{over=null;schedule(true)});
  menu.addEventListener('focusout',()=>{focus=null;schedule()});
- menu.addEventListener('pointerdown',()=>{focus=null;schedule()});
- new MutationObserver(schedule).observe(menu,{subtree:true,attributes:true,attributeFilter:['aria-current']});
- if(typeof ResizeObserver==='function')new ResizeObserver(schedule).observe(menu);
- desktop.addEventListener('change',schedule);reduced.addEventListener('change',schedule);
- addEventListener('resize',schedule,{passive:true});addEventListener('pageshow',schedule);
- document.fonts?.ready.then(schedule);update();
+ menu.addEventListener('pointerdown',()=>{focus=null;over=null;schedule()});
+ const refresh=()=>schedule();
+ new MutationObserver(refresh).observe(menu,{subtree:true,attributes:true,attributeFilter:['aria-current']});
+ if(typeof ResizeObserver==='function')new ResizeObserver(refresh).observe(menu);
+ desktop.addEventListener('change',refresh);reduced.addEventListener('change',refresh);
+ addEventListener('resize',refresh,{passive:true});
+ addEventListener('pageshow',()=>{over=null;focus=null;positioned=false;motion=false;update()});
+ document.fonts?.ready.then(refresh);update();
 })();
 
 
