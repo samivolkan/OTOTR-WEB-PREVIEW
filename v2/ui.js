@@ -619,3 +619,15 @@ if(reviewSection){
  addEventListener('resize',schedule,{passive:true});addEventListener('pageshow',schedule);
  document.fonts?.ready.then(schedule);update();
 })();
+
+
+// Pointer-local spotlight on package cards, without a continuous animation loop.
+if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ const list=document.getElementById('package-list');
+ list?.addEventListener('pointermove',e=>{
+  const card=e.target.closest('.select-row');if(!card||!list.contains(card))return;
+  const r=card.getBoundingClientRect();
+  card.style.setProperty('--spot-x',(e.clientX-r.left)+'px');
+  card.style.setProperty('--spot-y',(e.clientY-r.top)+'px');
+ },{passive:true});
+}

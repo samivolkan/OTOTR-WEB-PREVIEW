@@ -720,6 +720,13 @@ html[data-scheme=light] #menu[data-ot-motion="nav"]{--ot-motion-ink:var(--brand)
 /* Branch finder: compact search and aligned detail panel. */
 .branch-search-row input::placeholder{color:var(--muted);opacity:.8}
 
+@media(max-width:760px){
+ body[data-view=home] .hero-stage>.tones{position:absolute;left:max(6px,env(safe-area-inset-left));right:auto;top:auto;bottom:clamp(16px,4vw,28px);transform:none;flex-direction:column;align-items:center;gap:0;padding:3px;border:1px solid var(--line);border-radius:28px;background:color-mix(in srgb,var(--inner-surface,#fff) 90%,transparent);backdrop-filter:blur(10px);z-index:5}
+ body[data-view=home] .hero-stage>.tones button{position:relative;width:38px;height:38px;min-width:38px;min-height:38px;padding:0;gap:0;border:0;border-radius:50%;background:transparent;font-size:0}
+ body[data-view=home] .hero-stage>.tones .tone-switch:before{width:18px;height:18px;border-radius:50%;background:linear-gradient(135deg,#fff 46%,var(--brand,#d51020) 47%)}
+ body[data-view=home] .hero-stage>.tones .tone-switch[aria-pressed=true]:after{left:50%;top:50%;transform:translate(-50%,-50%);width:25px;height:25px}
+}
+
 /* Şube seçicisi */
 .branch-finder-heading{margin:0 0 clamp(16px,2vw,28px)}
 .branch-finder-heading h2{margin:0;font-size:clamp(1.8rem,3.4vw,3.4rem);line-height:1.12;letter-spacing:-.045em}
@@ -751,3 +758,23 @@ html[data-scheme=light] #menu[data-ot-motion="nav"]{--ot-motion-ink:var(--brand)
  #branch-info{align-self:stretch;justify-content:flex-start}
  #branch-info .actions a[href]{flex:0 0 auto}
 }
+
+/* OtoTR premium interactions */
+@media (prefers-reduced-motion:no-preference){
+ .btn.primary[data-panel="book"]{transition:box-shadow .25s ease,background-color .2s ease}
+ .btn.primary[data-panel="book"]:hover,.btn.primary[data-panel="book"]:focus-visible{box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 16%,transparent),0 5px 18px color-mix(in srgb,var(--brand) 28%,transparent)}
+ .point.active .mark{animation:ot-point-glow 1.8s ease-out 1}
+ @keyframes ot-point-glow{0%{box-shadow:0 0 0 2px color-mix(in srgb,var(--brand) 35%,transparent)}60%{box-shadow:0 0 0 9px color-mix(in srgb,var(--brand) 12%,transparent)}100%{box-shadow:0 0 0 4px color-mix(in srgb,var(--brand) 22%,transparent)}}
+ .point.active.mileage .tag{animation:ot-tag-breathe 2.8s ease-in-out 2}
+ @keyframes ot-tag-breathe{0%,100%{scale:1}50%{scale:1.045}}
+ @media (hover:hover) and (pointer:fine){
+  #package-list .select-row{position:relative;isolation:isolate;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+  #package-list .select-row::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;opacity:0;background:radial-gradient(180px circle at var(--spot-x,50%) var(--spot-y,50%),color-mix(in srgb,var(--brand) 12%,transparent),transparent 75%);transition:opacity .2s}
+  #package-list .select-row:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--brand) 40%,var(--line));box-shadow:0 6px 16px #17243512}
+  #package-list .select-row:hover::before{opacity:1}
+ }
+ .support-thinking-orb{display:inline-block;flex:none;width:17px;height:17px;border-radius:50%;background:conic-gradient(#ff6870,#b90020,#ffb2b6,#e51b35,#ff6870);box-shadow:0 0 9px #e21b3940;animation:ot-orb-spin 1.2s linear infinite}
+ @keyframes ot-orb-spin{to{transform:rotate(360deg)}}
+}
+.support-thinking-orb{display:inline-block;width:17px;height:17px;border-radius:50%;background:var(--brand,#d51020);vertical-align:middle;margin-right:8px}
+@media (prefers-reduced-motion:no-preference){.support-thinking-orb{background:conic-gradient(#ff6870,#b90020,#ffb2b6,#e51b35,#ff6870)}}
