@@ -648,13 +648,14 @@ if(reviewSection){
 
 // Pointer-local spotlight on package cards, without a continuous animation loop.
 if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
- const list=document.getElementById('package-list');
- list?.addEventListener('pointermove',e=>{
-  const card=e.target.closest('.select-row');if(!card||!list.contains(card))return;
-  const r=card.getBoundingClientRect();
-  card.style.setProperty('--spot-x',(e.clientX-r.left)+'px');
-  card.style.setProperty('--spot-y',(e.clientY-r.top)+'px');
- },{passive:true});
+ for(const list of document.querySelectorAll('#package-list,#branch-list')){
+  list.addEventListener('pointermove',e=>{
+   const card=e.target.closest('.select-row');if(!card||!list.contains(card))return;
+   const r=card.getBoundingClientRect();
+   card.style.setProperty('--spot-x',(e.clientX-r.left)+'px');
+   card.style.setProperty('--spot-y',(e.clientY-r.top)+'px');
+  },{passive:true});
+ }
 }
 
 
@@ -688,10 +689,10 @@ if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!matchMedia('(prefers
  },{passive:true});
  if(matchMedia('(hover:hover) and (pointer:fine)').matches){
   document.addEventListener('pointermove',e=>{
-   const card=e.target.closest('#package-list .select-row,.franchise');if(!card||reduced.matches)return;
+   const card=e.target.closest('#package-list .select-row,#branch-list .select-row,.franchise');if(!card||reduced.matches)return;
    const r=card.getBoundingClientRect();card.style.setProperty('--tilt-x',((e.clientY-r.top)/r.height-.5)*-4+'deg');card.style.setProperty('--tilt-y',((e.clientX-r.left)/r.width-.5)*4+'deg');
   },{passive:true});
-  document.addEventListener('pointerout',e=>{const card=e.target.closest('#package-list .select-row,.franchise');if(card&&!card.contains(e.relatedTarget)){card.style.removeProperty('--tilt-x');card.style.removeProperty('--tilt-y')}});
+  document.addEventListener('pointerout',e=>{const card=e.target.closest('#package-list .select-row,#branch-list .select-row,.franchise');if(card&&!card.contains(e.relatedTarget)){card.style.removeProperty('--tilt-x');card.style.removeProperty('--tilt-y')}});
  }
  if(reduced.matches||!('IntersectionObserver' in window))return;
  const observer=new IntersectionObserver(entries=>entries.forEach(({target, isIntersecting})=>{

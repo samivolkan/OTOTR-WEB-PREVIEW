@@ -876,3 +876,25 @@ html[data-scheme=light] #menu[data-ot-motion="nav"]{--ot-motion-ink:var(--brand)
 @media(prefers-reduced-motion:reduce){.customer-reviews .review-enter,.blog-motion-marker{animation:none!important;transition:none!important}}
 
 @media(max-width:760px){.customer-reviews .review-dots{flex-wrap:wrap;gap:2px}.customer-reviews .review-dots button{width:22px;min-width:22px;height:32px;min-height:32px}}
+
+/* Branch contact actions */
+#branch-info .branch-links>a{position:relative;isolation:isolate;overflow:hidden;transition:box-shadow .2s ease,border-color .2s ease,background-color .2s ease}
+#branch-info .branch-links>a:last-child{--link-light:#128455}
+#branch-info .branch-links>a:not(:last-child){--link-light:var(--brand)}
+#branch-info .branch-links>a:focus-visible{outline:2px solid var(--link-light);outline-offset:3px}
+@media (prefers-reduced-motion:no-preference){
+ @supports (mask-composite:exclude){
+  #branch-info .branch-links>a::after{content:"";position:absolute;inset:0;padding:1.5px;border-radius:inherit;pointer-events:none;background:conic-gradient(from var(--beam-angle),transparent 0deg,transparent 245deg,color-mix(in srgb,var(--link-light) 35%,transparent) 275deg,var(--link-light) 303deg,transparent 338deg);mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude;animation:ot-beam 4s linear infinite}
+ }
+ @media (hover:hover){
+  #branch-info .branch-links>a:hover{border-color:color-mix(in srgb,var(--link-light) 45%,var(--line));box-shadow:0 3px 12px color-mix(in srgb,var(--link-light) 14%,transparent)}
+ }
+}
+
+/* Branch cards use the same pointer spotlight and tilt as package cards. */
+@media (prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine){
+ #branch-list .select-row{position:relative;isolation:isolate;transition:transform .22s ease,border-color .2s ease,box-shadow .2s ease}
+ #branch-list .select-row::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;opacity:0;background:radial-gradient(180px circle at var(--spot-x,50%) var(--spot-y,50%),color-mix(in srgb,var(--brand) 12%,transparent),transparent 75%);transition:opacity .2s}
+ #branch-list .select-row:hover{transform:perspective(900px) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg)) translateY(-2px);border-color:color-mix(in srgb,var(--brand) 40%,var(--line));box-shadow:0 6px 16px #17243512}
+ #branch-list .select-row:hover::before{opacity:1}
+}
