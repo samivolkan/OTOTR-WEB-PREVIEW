@@ -1002,3 +1002,30 @@ html[data-tone]:not([data-tone=klasik]) .header .header-theme .tones button[aria
 body[data-page="blog"] .shared-page-heading,
 body[data-page^="blog/kategori/"] .shared-page-heading,
 body[data-page="sektorden-haberler"] .shared-page-heading{display:none}
+
+/* Keep header geometry identical across routes and colour preferences. */
+@view-transition{navigation:none}
+html:root{--header:84px;scrollbar-gutter:stable}
+.header{transition:none!important;animation:none!important}
+.header .header-theme{flex:0 0 auto}
+.header .header-theme .header-theme-options{width:max-content}
+.header .header-theme .tones{
+ width:192px!important;height:50px!important;box-sizing:border-box;
+ flex:none;justify-content:center;align-items:center;gap:2px;
+ padding:4px 6px;
+}
+.header .header-theme .tones button{
+ flex:0 0 34px;width:34px;min-width:34px;height:40px;
+}
+.header .header-theme .tones .tone-switch{font-size:0!important;letter-spacing:0}
+.header .header-theme .studio-palette{display:none!important}
+.header .header-theme .shore-palette{display:flex!important}
+@media(min-width:921px){
+ .header .bar{height:var(--header);gap:12px}
+ .header #menu>a:not(.mobile-link),.header #menu>.company>button{
+  font-weight:600!important;white-space:nowrap;
+ }
+}
+@media(max-width:920px){
+ html:root{--header:70px}
+}

@@ -5,7 +5,7 @@
   const classic=['gumus','buz','ada','mercan','klasik'];
   const skies={kiyi:'#144e5d',bulut:'#273e64',cam:'#184e46',aksam:'#603d44'};
   const valid=t=>classic.includes(t)||Object.hasOwn(skies,t);
-  const initial=root.dataset.tone||'klasik';
+  const initial=window.ototrDefaultTone||root.dataset.tone||'klasik';
   const style=document.getElementById('coast-style');
   const meta=document.querySelector('meta[name="theme-color"]');
   const storage=['localStorage','sessionStorage'];
