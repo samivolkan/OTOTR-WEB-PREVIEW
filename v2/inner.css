@@ -999,3 +999,6 @@ html[data-tone]:not([data-tone=klasik]) .header .header-theme .tones button[aria
 .blog-tools .category-links.blog-motion-ready a:focus-visible{
  outline:2px solid var(--brand);outline-offset:2px;
 }
+body[data-page="blog"] .shared-page-heading,
+body[data-page^="blog/kategori/"] .shared-page-heading,
+body[data-page="sektorden-haberler"] .shared-page-heading{display:none}
