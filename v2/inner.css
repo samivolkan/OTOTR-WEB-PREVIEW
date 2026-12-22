@@ -719,6 +719,22 @@ html[data-scheme=light] #menu[data-ot-motion="nav"]{--ot-motion-ink:var(--brand)
 
 /* Branch finder: compact search and aligned detail panel. */
 .branch-search-row input::placeholder{color:var(--muted);opacity:.8}
+
+/* Şube seçicisi */
+.branch-finder-heading{margin:0 0 clamp(16px,2vw,28px)}
+.branch-finder-heading h2{margin:0;font-size:clamp(1.8rem,3.4vw,3.4rem);line-height:1.12;letter-spacing:-.045em}
+.locations .location-layout{align-items:stretch}
+.locations #branch-info{justify-content:flex-start;align-items:flex-start;min-width:0;gap:0;border:1px solid var(--line);background:var(--inner-surface,#fff)}
+.locations #branch-info h3{margin:0 0 12px}
+.locations #branch-info p{margin:0 0 12px;line-height:1.55}
+.locations #branch-info .hours{margin:6px 0 0}
+.locations #branch-info .actions{width:auto;display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 0}
+.locations #branch-info .actions .btn{flex:0 0 auto;min-height:48px;padding:0 18px}
+.locations #branch-info .branch-links{margin-top:16px;padding-top:10px}
+@media(max-width:760px){
+ .locations #branch-info .actions .btn{flex:1 1 auto;padding:0 12px}
+ .locations #branch-info{padding:20px;margin-top:16px}
+}
 @media(min-width:761px){
  .location-layout{align-items:start}
  #branch-info{align-self:stretch;justify-content:flex-start}
