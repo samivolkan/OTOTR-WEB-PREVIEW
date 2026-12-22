@@ -1029,3 +1029,6 @@ html:root{--header:84px;scrollbar-gutter:stable}
 @media(max-width:920px){
  html:root{--header:70px}
 }
+.header .header-theme .tones .tone-switch[data-tone="klasik"]::after{
+ border:0!important;content:none!important;
+}
