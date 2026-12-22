@@ -246,6 +246,11 @@ html:has(.corp-reading){scroll-behavior:smooth!important;scroll-padding-top:var(
  .corp-quality-panel li,.corp-process-step,.corp-value-card,.corp-step{transition:none;transform:none!important}
 }
 
+@media(min-width:1000px){
+ .corp-side nav{max-height:calc(100dvh - var(--header,84px) - 92px);overflow-y:auto;scrollbar-width:thin;overscroll-behavior:contain}
+ .corp-side a{display:block}
+}
+
 .corp-partner-panel{align-items:center;gap:clamp(16px,2vw,28px);padding:clamp(16px,2.3vw,32px)}
 .corp-partner-copy{padding:0;min-width:0}
 .corp-partner-media{display:grid;gap:10px;min-width:0}
