@@ -926,3 +926,32 @@ html[data-scheme=light] #menu[data-ot-motion="nav"]{--ot-motion-ink:var(--brand)
  .header .header-actions{gap:5px}
  .header .header-theme .theme-trigger{width:38px;height:38px;min-width:38px;min-height:38px}
 }
+
+/* Selected colours apply to the entire site. */
+html[data-scheme=light][data-tone=gumus]{--brand:#485762;--hover:#34434d;--sky:#34434d;--deep:#29353d;--accent:#485762;--ink:#202a31;--muted:#47545d;--floor:#e7ecef;--soft:#edf1f3;--line:#ccd6dc;--inner-surface:#f9fbfc;--mist:#e2e9ed;--wash-text:#fff}
+html[data-scheme=light][data-tone=buz]{--brand:#285b99;--hover:#1d4476;--sky:#234b78;--deep:#1d385c;--accent:#326ca7;--ink:#172f4b;--muted:#405979;--floor:#e3edf9;--soft:#eaf2fc;--line:#cbdcf0;--inner-surface:#f7faff;--mist:#dceafb;--wash-text:#e3efff}
+html[data-scheme=light][data-tone=ada]{--brand:#286449;--hover:#1d4c37;--sky:#23553f;--deep:#193d30;--accent:#367454;--ink:#19392c;--muted:#405e50;--floor:#e0f0e6;--soft:#e9f5ed;--line:#c7dfd0;--inner-surface:#f7fcf8;--mist:#dcf0e2;--wash-text:#e4ffec}
+html[data-scheme=light][data-tone=mercan]{--brand:#a54134;--hover:#823127;--sky:#75382f;--deep:#512b27;--accent:#a34a3c;--ink:#442923;--muted:#694b43;--floor:#f6e5dc;--soft:#fbefe7;--line:#e8cfc2;--inner-surface:#fff9f5;--mist:#f8dfd2;--wash-text:#fff0e4}
+html[data-tone]:not([data-tone=klasik]) body{background-color:var(--floor)}
+html[data-tone]:not([data-tone=klasik]) .header,
+html[data-tone]:not([data-tone=klasik]) body[data-view=home] .header,
+html[data-tone]:not([data-tone=klasik]) body[data-view=home] .header.scrolled{background:var(--sky);color:#fff}
+html[data-scheme=light]:not([data-tone=klasik]) .header .logo .classic-only{display:none!important}
+html[data-scheme=light]:not([data-tone=klasik]) .header .logo .coast-only{display:block!important}
+html[data-tone]:not([data-tone=klasik]) .header .phone,
+html[data-tone]:not([data-tone=klasik]) .header .menu-button{color:#fff}
+html[data-tone]:not([data-tone=klasik]) .header .menu-button span{background:#fff}
+@media(min-width:921px){
+ html[data-tone]:not([data-tone=klasik]) .header .bar nav{background:color-mix(in srgb,var(--sky) 75%,white);border-color:#ffffff55}
+ html[data-tone]:not([data-tone=klasik]) .header .bar nav>a,
+ html[data-tone]:not([data-tone=klasik]) .header .bar nav .company>button{color:#fff}
+ html[data-tone]:not([data-tone=klasik]) .header .bar nav>a[aria-current],
+ html[data-tone]:not([data-tone=klasik]) .header .bar nav>a:hover,
+ html[data-tone]:not([data-tone=klasik]) .header .bar nav .company>button:hover{background:#fff;color:var(--sky)}
+}
+html[data-tone]:not([data-tone=klasik]) .header .header-actions>.btn{background:#fff;color:var(--sky)}
+html[data-tone]:not([data-tone=klasik]) .hero{background:var(--floor)}
+html[data-tone]:not([data-tone=klasik]) .horizon{filter:none;background:radial-gradient(ellipse at 65% 68%,var(--inner-surface,#fff),transparent 65%),linear-gradient(165deg,var(--sky),var(--accent) 35%,var(--floor) 90%)}
+html[data-scheme=light]:not([data-tone=klasik]) .horizon{background:radial-gradient(ellipse at 65% 68%,var(--inner-surface),transparent 67%),linear-gradient(174deg,var(--soft),var(--floor))}
+html[data-tone]:not([data-tone=klasik]) .inner-hero{background-color:var(--floor);border-color:var(--line)}
+html[data-tone]:not([data-tone=klasik]) .header .header-theme .tones button[aria-pressed=true]:after{border-color:var(--brand)}
