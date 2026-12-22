@@ -666,6 +666,7 @@ if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!matchMedia('(prefers
  mark.className='blog-motion-marker';mark.setAttribute('aria-hidden','true');nav.prepend(mark);
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');let hover=null,focus=null,placed=false;
  function place(){const a=hover||focus||links.find(x=>x.getAttribute('aria-current')==='page');
+  links.forEach(link=>link.classList.toggle('is-motion-target',link===a));
   if(!a){mark.hidden=true;return}mark.hidden=false;
   const r=a.getBoundingClientRect(),n=nav.getBoundingClientRect();if(!r.width)return;
   mark.classList.toggle('instant',!placed||reduced.matches);

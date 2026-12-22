@@ -987,3 +987,15 @@ html[data-tone]:not([data-tone=klasik]) .header .header-theme .tones button[aria
  .header .header-theme .header-theme-options{right:0}
  .header .header-theme[data-open="true"] .header-theme-options{display:block}
 }
+
+/* Only the link under the moving indicator uses white text. */
+.blog-tools .category-links.blog-motion-ready a,
+.blog-tools .category-links.blog-motion-ready a:is([aria-current=page],:hover,:focus-visible){
+ color:var(--ink)!important;
+}
+.blog-tools .category-links.blog-motion-ready a.is-motion-target{
+ color:#fff!important;
+}
+.blog-tools .category-links.blog-motion-ready a:focus-visible{
+ outline:2px solid var(--brand);outline-offset:2px;
+}
