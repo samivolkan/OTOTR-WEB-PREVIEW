@@ -156,3 +156,8 @@
 .report-highlight .report-highlight-caption:hover .report-highlight-arrow,
 .report-highlight .report-highlight-caption:focus-visible .report-highlight-arrow{background:var(--brand,#d51020);color:white}
 @media(max-width:850px){.corp-story .corp-story-section.report-highlight{grid-template-columns:1fr;gap:10px}}
+
+/* Transparent report artwork in the home reading guide. */
+#uzmanlik-rehberi .home-guide-5 .rp-home-link img,
+.rp-home-link img{display:block;width:100%;height:auto;max-height:420px;object-fit:contain;background:transparent;border:0;border-radius:0;box-shadow:none}
+#uzmanlik-rehberi .home-guide-5 .rp-home-link{background:transparent;text-decoration:none}
