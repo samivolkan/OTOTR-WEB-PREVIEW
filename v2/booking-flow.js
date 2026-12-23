@@ -53,11 +53,22 @@ if(root){
  function renderPackages(){
   $('[data-step-panel="1"] .booking-intro').textContent=pack===null?'Kapsamları, süreleri ve fiyatları karşılaştırın.':
    'Seçili paket: '+packages[pack].name+'. İsterseniz başka bir paket seçebilirsiniz.';
+  const icons=[
+   '<path d="M3 13h18l-2-6H5zM5 13v5h3m11-5v5h-3M7 16h2m6 0h2"/>',
+   '<path d="M12 3l8 3v6c0 5-4 8-8 10-4-2-8-5-8-10V6zM8 12l3 3 5-6"/>',
+   '<path d="M4 12h4l2-7 4 14 2-7h4"/>',
+   '<path d="M12 3l8 3v6c0 5-4 8-8 10-4-2-8-5-8-10V6zM9 12l2 2 4-5"/>'
+  ];
   $('#booking-packages').innerHTML=packages.map((p,i)=>{
    const selected=pack===i;
    return '<article class="booking-card'+(selected?' booking-selected':'')+'">'+
-    (selected?'<span class="booking-selected-label">✓ Seçili paket</span>':'')+
-    '<h3>'+esc(p.name)+'</h3><strong>'+p.price+' TL · '+p.time+' dk</strong><p>'+esc(p.desc)+'</p><p><b>Kimler için?</b> '+esc(extra[i][0])+'</p><p><b>Farkı</b> '+esc(extra[i][1])+'</p><ul>'+p.features.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'+
+    '<div class="package-card-top"><span class="package-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+icons[i]+'</svg></span>'+
+    '<div class="package-card-title"><h3>'+esc(p.name)+'</h3><strong>'+p.price+' TL</strong></div></div>'+
+    '<div class="package-meta"><span class="package-duration">◷ Yaklaşık '+p.time+' dk</span>'+
+    (selected?'<span class="booking-selected-label">✓ Seçili paket</span>':i===2?'<span class="package-popular">En çok tercih edilen</span>':'')+'</div>'+
+    '<p class="package-audience">'+esc(extra[i][0])+'</p>'+
+    '<div class="package-coverage"><b>Dahil olan kontroller</b><ul>'+p.features.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>'+
+    '<p class="package-difference"><b>Öne çıkan fark</b><span>'+esc(extra[i][1])+'</span></p>'+
     '<button class="btn primary" type="button" data-select-pack="'+i+'">'+(selected?'Seçili Paketle Devam Et':'Bu Paketi Seç')+'</button></article>';
   }).join('');
  }
