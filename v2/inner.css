@@ -1135,3 +1135,5 @@ body[data-view=home] :is(#paketler,#subeler,#franchise,#sorular){
  .package-layout #package-info .checks{margin:14px 0;gap:7px}
  .package-layout #package-info .text-action{margin-bottom:10px}
 }
+
+.customer-reviews .review-track{overflow:hidden;grid-auto-flow:row;min-width:0}
