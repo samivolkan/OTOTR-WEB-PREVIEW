@@ -154,7 +154,8 @@ ${record&&isNews(record)?'<meta property="article:published_time" content="'+h(g
 ${!routePath?'<script type="application/ld+json">'+ld(website)+'</script>':''}
 ${directoryList?'<script type="application/ld+json">'+ld(directoryList)+'</script>':''}
 ${crumb?'<script type="application/ld+json">'+ld(crumb)+'</script>':''}
-<script src="${base}config.js" defer></script><script type="module" src="${base}ui.js${paletteRevision}"></script><link rel="stylesheet" href="${base}support.css${paletteRevision}"><script type="module" src="${base}support.js${paletteRevision}"></script></head>
+<script src="${base}config.js" defer></script><script type="module" src="${base}ui.js${paletteRevision}"></script><link rel="stylesheet" href="${base}support.css${paletteRevision}"><script type="module" src="${base}support.js${paletteRevision}"></script><style id="ototr-critical-dock">nav.dock{display:none}@media(max-width:760px){nav.dock{position:fixed;inset:auto 0 0;z-index:19;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));box-sizing:border-box;height:calc(71px + env(safe-area-inset-bottom,0px));gap:5px;padding:7px max(8px,env(safe-area-inset-right,0px)) calc(7px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));background:#fff}nav.dock :is(i[data-i],svg){display:block;width:22px;height:22px;flex:none}nav.dock .chat svg{width:24px;height:24px}}</style>
+</head>
 <body id="anasayfa" data-root="${base}" data-view="${routePath?'inside':'home'}" data-page="${h(routePath)}" data-kind="${record?.kind||''}">
 ${nav}<main id="icerik">${patch(main)}</main>${patch(bar)}${foot}
 <script id="public-data" type="application/json">${ld(state)}</script></body></html>`;
