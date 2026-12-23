@@ -17,8 +17,9 @@ const imageVariants={"migrated/28d78af0-280c-49e1-a45b-2a8671482a32.webp":[1600,
 const figure=(src,alt,card=false,primary=false,options={})=>{
  if(!src)return '';
  const match=src.match(/^(.*assets\/)(.+)$/),newsAsset=match&&/^news\/.+\.webp$/.test(match[2]),v=match&&(imageVariants[match[2]]||(newsAsset?[1600,900,match[2].replace(/\.webp$/,'-640.webp')]:null));
+ const small=newsAsset&&['ekspertiz-dijital-rapor','ticari-arac-kamera','trafik-sigortasi-motorlu-bisiklet','tuik-kasim-2026-kayitlar'].includes(match[2].slice(5,-5))?h(match[1]+match[2].replace(/\.webp$/,'-768.webp'))+' 768w, ':'';
  const middle=newsAsset&&['ekspertiz-dijital-rapor','ticari-arac-kamera','trafik-sigortasi-motorlu-bisiklet','tuik-kasim-2026-kayitlar'].includes(match[2].slice(5,-5))?h(match[1]+match[2].replace(/\.webp$/,'-960.webp'))+' 960w, ':'';
- const responsive=v?' srcset="'+h(match[1]+(newsAsset?'':'thumbs/')+v[2])+' 640w, '+middle+h(src)+' '+v[0]+'w" sizes="'+(card?'(max-width: 760px) 90vw, (max-width: 1050px) 45vw, 30vw':'(max-width: 760px) 90vw, (max-width: 1100px) 65vw, 760px')+'"':'';
+ const responsive=v?' srcset="'+h(match[1]+(newsAsset?'':'thumbs/')+v[2])+' 640w, '+small+middle+h(src)+' '+v[0]+'w" sizes="'+(card?'(max-width: 760px) 90vw, (max-width: 1050px) 45vw, 30vw':'(max-width: 760px) 90vw, (max-width: 1100px) 65vw, 760px')+'"':'';
  const dimensions=v||(/assets\/news\//.test(src)?[1600,900]:[1000,560]);
  return `<figure${options.className?' class="'+h(options.className)+'"':''}><img src="${h(card&&newsAsset?match[1]+v[2]:src)}"${responsive} alt="${h(alt)}" width="${Number(options.width)>0?Number(options.width):dimensions[0]}" height="${Number(options.height)>0?Number(options.height):dimensions[1]}" decoding="async" loading="${primary?'eager':'lazy'}"${primary?' fetchpriority="high"':''}>${options.caption?'<figcaption>'+h(options.caption)+'</figcaption>':''}</figure>`;
 };
