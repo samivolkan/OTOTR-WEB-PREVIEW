@@ -15,3 +15,14 @@
 .support-choice:focus-visible,.support-launch:focus-visible,.support-prompts button:focus-visible{outline:2px solid #be001c;outline-offset:3px}
 
 .support-launch[aria-expanded="false"]::before{content:"Yapay Zeka";position:absolute;bottom:calc(100% + 5px);left:50%;transform:translateX(-50%);white-space:nowrap;font-family:inherit;font-size:11px;line-height:1.2;font-weight:700;color:#c40019;pointer-events:none}
+
+
+/* One-time welcome, kept beside the round launcher. */
+.support-launch[aria-expanded="false"]::before{content:none}
+.support-welcome{position:absolute;right:calc(100% + 11px);bottom:30px;transform:translateY(50%);display:block;width:max-content;max-width:min(235px,calc(100vw - 100px));padding:9px 12px;border:1px solid #e5e7eb;border-radius:11px;background:#fff;color:#242c35;box-shadow:0 5px 20px #18232d26;font-size:12px;font-weight:650;line-height:1.3;pointer-events:none}
+.support-welcome::after{content:"";position:absolute;right:-5px;top:50%;width:8px;height:8px;background:#fff;border-top:1px solid #e5e7eb;border-right:1px solid #e5e7eb;transform:translateY(-50%) rotate(45deg)}
+.support-welcome[hidden]{display:none!important}
+.support-welcome-visible .support-welcome{animation:support-welcome-in .2s ease-out}
+@keyframes support-welcome-in{from{opacity:0;translate:5px 0}to{opacity:1;translate:0 0}}
+@media(max-width:760px){.support-welcome{bottom:24px;font-size:11px;padding:8px 10px}}
+@media(prefers-reduced-motion:reduce){.support-welcome-visible .support-welcome{animation:none}}
