@@ -1,4 +1,4 @@
-import {branchData,wa} from './render.js?v=perf-seo-20261221';
+import {branchData,wa} from './render.js?v=news-images-20261224-r1';
 const data=document.querySelector('#public-data');
 if(data){
 const state=JSON.parse(data.textContent),root=document.body.dataset.root||'./',branches=state.items.filter(x=>x.kind==='branch').map(branchData);
