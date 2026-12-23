@@ -27,7 +27,7 @@ if(root){
  const pi=params.get('paket');
  let pack=pi!==null&&/^[0-3]$/.test(pi)?+pi:null;
  let branch=branches.find(b=>b.slug===params.get('sube')&&available(b.slug))||null;
- let step=pack===null?1:branch?3:2, completed=false, last='',requestId='',busy=false;
+ let step=pack===null||branch?1:2, completed=false, last='',requestId='',busy=false;
  const form=$('#booking-form'),date=form.elements.preferredDate,time=form.elements.preferredTime;
  date.min=day();date.max=plusDays(day(),90);
  function summary(){
@@ -40,6 +40,8 @@ if(root){
  function go(n,focus=true){
   if(completed)return;
   step=n;
+  if(n===1)renderPackages();
+  changePack.hidden=n===1;
   root.querySelectorAll('[data-step-panel]').forEach(p=>p.hidden=+p.dataset.stepPanel!==n);
   root.querySelectorAll('[data-go-step]').forEach(b=>{
    const k=+b.dataset.goStep;b.disabled=k===2&&pack===null||k===3&&(pack===null||!branch);
@@ -48,7 +50,21 @@ if(root){
   summary();
   if(focus){const h=$('[data-step-panel="'+n+'"] h2');h?.focus({preventScroll:true});root.scrollIntoView({behavior:'smooth',block:'start'})}
  }
- $('#booking-packages').innerHTML=packages.map((p,i)=>'<article class="booking-card"><h3>'+esc(p.name)+'</h3><strong>'+p.price+' TL · '+p.time+' dk</strong><p>'+esc(p.desc)+'</p><p><b>Kimler için?</b> '+esc(extra[i][0])+'</p><p><b>Farkı</b> '+esc(extra[i][1])+'</p><ul>'+p.features.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><button class="btn primary" type="button" data-select-pack="'+i+'">Bu Paketle Randevu Al</button></article>').join('');
+ function renderPackages(){
+  $('[data-step-panel="1"] .booking-intro').textContent=pack===null?'Kapsamları, süreleri ve fiyatları karşılaştırın.':
+   'Seçili paket: '+packages[pack].name+'. İsterseniz başka bir paket seçebilirsiniz.';
+  $('#booking-packages').innerHTML=packages.map((p,i)=>{
+   const selected=pack===i;
+   return '<article class="booking-card'+(selected?' booking-selected':'')+'">'+
+    (selected?'<span class="booking-selected-label">✓ Seçili paket</span>':'')+
+    '<h3>'+esc(p.name)+'</h3><strong>'+p.price+' TL · '+p.time+' dk</strong><p>'+esc(p.desc)+'</p><p><b>Kimler için?</b> '+esc(extra[i][0])+'</p><p><b>Farkı</b> '+esc(extra[i][1])+'</p><ul>'+p.features.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'+
+    '<button class="btn primary" type="button" data-select-pack="'+i+'">'+(selected?'Seçili Paketle Devam Et':'Bu Paketi Seç')+'</button></article>';
+  }).join('');
+ }
+ const changePack=document.createElement('button');
+ changePack.type='button';changePack.className='btn secondary booking-change-pack';
+ changePack.textContent='Paketi değiştir';changePack.addEventListener('click',()=>go(1));
+ $('.booking-summary').append(changePack);
  function renderBranches(){
   const q=norm($('#booking-search').value.trim());
   const filtered=branches.filter(b=>norm(b.details.city+' '+b.details.district+' '+b.details.address).includes(q));
@@ -86,7 +102,7 @@ if(root){
  }
  root.addEventListener('click',e=>{
   const p=e.target.closest('[data-select-pack]'),b=e.target.closest('[data-select-branch]'),nav=e.target.closest('[data-go-step]'),back=e.target.closest('[data-back]');
-  if(p){pack=+p.dataset.selectPack;go(2)}
+  if(p){pack=+p.dataset.selectPack;if(branch){times();go(3)}else go(2)}
   if(b&&available(b.dataset.selectBranch)){branch=branches.find(x=>x.slug===b.dataset.selectBranch)||null;times();go(3)}
   if(nav&&!nav.disabled)go(+nav.dataset.goStep);
   if(back)go(+back.dataset.back);
