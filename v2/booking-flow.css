@@ -76,3 +76,6 @@ body[data-page="randevu"] .shared-page-heading .intro{margin-top:6px}
 .package-card-title{flex:1;min-width:0}
 .package-icon{flex:none}
 .package-meta{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:24px}
+
+#booking-packages [data-card-pack]{cursor:pointer}
+#booking-packages [data-card-pack]:focus-within{outline:2px solid color-mix(in srgb,var(--brand,#d51020) 55%,white);outline-offset:2px}

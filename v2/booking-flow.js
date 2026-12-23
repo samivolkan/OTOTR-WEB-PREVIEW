@@ -44,7 +44,7 @@ if(root){
   changePack.hidden=n===1;
   root.querySelectorAll('[data-step-panel]').forEach(p=>p.hidden=+p.dataset.stepPanel!==n);
   root.querySelectorAll('[data-go-step]').forEach(b=>{
-   const k=+b.dataset.goStep;b.disabled=k===2&&pack===null||k===3&&(pack===null||!branch);
+   const k=+b.dataset.goStep;b.disabled=(n===1&&k>1)||k===2&&pack===null||k===3&&(pack===null||!branch);
    if(k===n)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');
   });
   summary();
@@ -61,7 +61,7 @@ if(root){
   ];
   $('#booking-packages').innerHTML=packages.map((p,i)=>{
    const selected=pack===i;
-   return '<article class="booking-card'+(selected?' booking-selected':'')+'">'+
+   return '<article data-card-pack="'+i+'" class="booking-card'+(selected?' booking-selected':'')+'">'+
     '<div class="package-card-top"><span class="package-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+icons[i]+'</svg></span>'+
     '<div class="package-card-title"><h3>'+esc(p.name)+'</h3><strong>'+p.price+' TL</strong></div></div>'+
     '<div class="package-meta"><span class="package-duration">◷ Yaklaşık '+p.time+' dk</span>'+
@@ -69,7 +69,7 @@ if(root){
     '<p class="package-audience">'+esc(extra[i][0])+'</p>'+
     '<div class="package-coverage"><b>Dahil olan kontroller</b><ul>'+p.features.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>'+
     '<p class="package-difference"><b>Öne çıkan fark</b><span>'+esc(extra[i][1])+'</span></p>'+
-    '<button class="btn primary" type="button" data-select-pack="'+i+'">'+(selected?'Seçili Paketle Devam Et':'Bu Paketi Seç')+'</button></article>';
+    '<button class="btn primary" type="button" '+(selected?'data-continue-pack="true"':'data-select-pack="'+i+'"')+'>'+(selected?'Seçili Paketle Devam Et':'Bu Paketi Seç')+'</button></article>';
   }).join('');
  }
  const changePack=document.createElement('button');
@@ -112,8 +112,13 @@ if(root){
   summary();
  }
  root.addEventListener('click',e=>{
-  const p=e.target.closest('[data-select-pack]'),b=e.target.closest('[data-select-branch]'),nav=e.target.closest('[data-go-step]'),back=e.target.closest('[data-back]');
-  if(p){pack=+p.dataset.selectPack;if(branch){times();go(3)}else go(2)}
+  const next=e.target.closest('[data-continue-pack]'),card=e.target.closest('[data-card-pack]'),b=e.target.closest('[data-select-branch]'),nav=e.target.closest('[data-go-step]'),back=e.target.closest('[data-back]');
+  if(next){if(pack!==null){if(branch){times();go(3)}else go(2)}return}
+  if(card){
+   const i=+card.dataset.cardPack;
+   if(pack!==i){pack=i;renderPackages();summary();$('#booking-packages [data-card-pack="'+i+'"] button')?.focus({preventScroll:true})}
+   return;
+  }
   if(b&&available(b.dataset.selectBranch)){branch=branches.find(x=>x.slug===b.dataset.selectBranch)||null;times();go(3)}
   if(nav&&!nav.disabled)go(+nav.dataset.goStep);
   if(back)go(+back.dataset.back);
