@@ -54,6 +54,7 @@ export function variants(page,base,route,revision){
        <div><i data-i="store"></i><h2>Franchise</h2><span>İş ortağımız olun ${arrow}</span></div>
       </a>
      </div>`;
+  if(scenic)html=html.replace(/(<meta property="og:image" content="[^"]*\/assets\/)hero\.webp"/,'$1kiyi.webp"');
   return html
    .replace(/<div class="tones"[\s\S]*?<\/div>/,classic=>classic.replace('class="tones"','class="tones studio-palette"').replace('</div>','<button data-switch="kiyi" class="tone-switch" title="Kıyı">Kıyı</button></div>')+tint)
    .replace('<div class="studio">','<div class="horizon coast-only"></div><div class="studio">')
