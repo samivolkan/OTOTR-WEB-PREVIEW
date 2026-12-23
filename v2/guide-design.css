@@ -1,0 +1,127 @@
+#uzmanlik-rehberi .gv{
+  --gv-border:var(--line,#dce1e6);
+  --gv-surface:var(--inner-surface,#fff);
+  --gv-soft:var(--soft,#f3f5f7);
+  border:1px solid var(--gv-border);
+  padding:clamp(22px,3.2vw,46px);
+  border-radius:24px;
+  background:var(--gv-surface);
+}
+#uzmanlik-rehberi .gv-intro,#uzmanlik-rehberi .gv-guidegrid{
+  display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(20px,3vw,44px);
+  align-items:center;
+}
+#uzmanlik-rehberi .gv-eyebrow{
+  display:inline-flex;align-items:center;gap:8px;color:var(--brand,#d71930);
+  font-size:.78rem;font-weight:750;letter-spacing:.08em;text-transform:uppercase;
+}
+#uzmanlik-rehberi .gv-eyebrow::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+#uzmanlik-rehberi .gv h2{margin:.35em 0 .45em;line-height:1.15;letter-spacing:-.045em}
+#uzmanlik-rehberi .gv p{color:var(--muted);line-height:1.65;margin:0 0 1em}
+#uzmanlik-rehberi .gv-visual{
+  min-width:0;display:grid;align-content:center;overflow:hidden;
+  border-radius:18px;padding:20px 24px 8px;color:#dce4ea;
+  background:radial-gradient(ellipse at 70% 0%,#424b55,#20262d 75%);
+  border:1px solid #525c66;
+}
+#uzmanlik-rehberi .gv-visual>span{font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;color:#d7dce1}
+#uzmanlik-rehberi .gv-car{display:block;width:100%;max-height:165px;margin:0 auto}
+#uzmanlik-rehberi .gv-decisions,#uzmanlik-rehberi .gv-checks{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;
+}
+#uzmanlik-rehberi .gv-decisions{margin-top:24px}
+#uzmanlik-rehberi .gv .gv-decision{
+  display:flex;flex-direction:column;align-items:flex-start;gap:6px;
+  border:1px solid var(--gv-border);background:var(--gv-soft);border-radius:16px;
+  padding:18px;color:var(--ink);text-decoration:none;transition:border-color .18s,transform .18s;
+}
+#uzmanlik-rehberi .gv-decision:hover,#uzmanlik-rehberi .gv-decision:focus-visible{
+  border-color:var(--brand);transform:translateY(-2px);
+}
+#uzmanlik-rehberi .gv-iconbox{
+  display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:12px;
+  background:color-mix(in srgb,var(--brand,#d71930) 10%,var(--gv-surface));
+  color:var(--brand,#d71930);
+}
+#uzmanlik-rehberi .gv-icon{width:22px;height:22px;flex:none}
+#uzmanlik-rehberi .gv h3{font-size:1.06rem;line-height:1.3;margin:5px 0 0;letter-spacing:-.02em}
+#uzmanlik-rehberi .gv-decision p{font-size:.94rem;margin:0 0 5px}
+#uzmanlik-rehberi .gv-link{margin-top:auto;font-size:.89rem;font-weight:700;color:var(--brand)}
+#uzmanlik-rehberi .gv .gv-note{
+  display:flex;align-items:center;gap:9px;margin:18px 0 0;font-size:.86rem;
+}
+#uzmanlik-rehberi .gv-guidegrid{grid-template-columns:.85fr 1.15fr;align-items:start}
+#uzmanlik-rehberi .gv .gv-subhead{font-size:clamp(1.35rem,2vw,1.8rem);margin:0 0 14px}
+#uzmanlik-rehberi .gv-checks{grid-template-columns:repeat(2,minmax(0,1fr));padding:0;margin:0;list-style:none}
+#uzmanlik-rehberi .gv-check{
+  display:flex;align-items:flex-start;gap:11px;border:1px solid var(--gv-border);
+  border-radius:14px;padding:13px;background:var(--gv-soft);
+}
+#uzmanlik-rehberi .gv-check h3{margin:0 0 4px;font-size:.98rem}
+#uzmanlik-rehberi .gv-check p{font-size:.86rem;line-height:1.45;margin:0}
+#uzmanlik-rehberi .gv-check .gv-iconbox{width:34px;height:34px;border-radius:10px}
+#uzmanlik-rehberi .gv-check .gv-icon{width:19px;height:19px}
+#uzmanlik-rehberi .gv-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+#uzmanlik-rehberi .gv-actions a{
+  display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:10px 17px;
+  text-decoration:none;font-size:.93rem;font-weight:700;min-height:44px;
+}
+#uzmanlik-rehberi .gv-actions .gv-primary{background:var(--brand,#d71930);color:white;border:1px solid transparent}
+#uzmanlik-rehberi .gv-actions .gv-secondary{border:1px solid var(--gv-border);color:var(--ink)}
+#uzmanlik-rehberi .gv .gv-branch{font-size:.9rem;margin:14px 0 0}
+#uzmanlik-rehberi :is(#karar-rehberi,#oto-ekspertiz-rehberi,#kontrol-kapsami,#rapor-rehberi){scroll-margin-top:0}
+@media(max-width:800px){
+  #uzmanlik-rehberi .gv-intro,#uzmanlik-rehberi .gv-guidegrid{grid-template-columns:1fr}
+  #uzmanlik-rehberi .gv-visual{max-height:190px}
+}
+@media(max-width:600px){
+  #uzmanlik-rehberi .gv{padding:19px;border-radius:17px}
+  #uzmanlik-rehberi .gv-decisions,#uzmanlik-rehberi .gv-checks{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+  #uzmanlik-rehberi .gv .gv-decision{transition:none;transform:none}
+}
+
+#uzmanlik-rehberi .gv-car{height:clamp(105px,15vw,165px)}
+
+/* Vehicle photograph in the decision guide. */
+#uzmanlik-rehberi .gv-visual{
+ position:relative;display:block;padding:0;max-height:none;overflow:hidden;
+ background:#263b43;border:1px solid var(--gv-border);
+}
+#uzmanlik-rehberi .gv-photo{display:block;width:100%;aspect-ratio:1.85;overflow:hidden}
+#uzmanlik-rehberi .gv-photo img{
+ display:block;width:100%;height:100%;object-fit:cover;object-position:50% 53%;
+ border-radius:0;max-width:none;
+}
+#uzmanlik-rehberi .gv-visual>span{
+ position:absolute;z-index:1;left:14px;bottom:12px;top:auto;
+ padding:6px 10px;border-radius:8px;background:#18242cce;color:#fff;
+ font-size:.67rem;letter-spacing:.07em;
+}
+
+
+/* Pointer-responsive cards and photograph. */
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ #uzmanlik-rehberi .gv .gv-decision{
+  position:relative;isolation:isolate;overflow:hidden;
+  transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease;
+ }
+ #uzmanlik-rehberi .gv .gv-decision::before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;
+  background:radial-gradient(circle at var(--pointer-x,50%) var(--pointer-y,50%),color-mix(in srgb,var(--brand) 13%,transparent),transparent 65%);
+  transition:opacity .2s ease;
+ }
+ #uzmanlik-rehberi .gv .gv-decision:hover{
+  transform:perspective(900px) rotateX(var(--gv-rx,0deg)) rotateY(var(--gv-ry,0deg)) translateY(-3px);
+  box-shadow:0 8px 22px #17233918;
+ }
+ #uzmanlik-rehberi .gv .gv-decision:hover::before{opacity:1}
+ #uzmanlik-rehberi .gv-photo img{transition:transform .35s ease}
+ #uzmanlik-rehberi .gv-visual:hover .gv-photo img{
+  transform:scale(1.035) translate(var(--gv-pan-x,0px),var(--gv-pan-y,0px));
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ #uzmanlik-rehberi .gv .gv-decision:hover{transform:none}
+}

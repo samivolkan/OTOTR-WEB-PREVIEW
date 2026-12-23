@@ -1,0 +1,22 @@
+.campaign-section{padding-block:clamp(28px,5vw,72px) clamp(60px,8vw,120px)}
+.campaign-heading{max-width:760px;margin-bottom:clamp(24px,4vw,48px)}
+.campaign-eyebrow,.campaign-tag{display:inline-block;font-size:.76rem;font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:var(--brand,#d51020)}
+.campaign-heading h1{font-size:clamp(2.2rem,4.5vw,4.2rem);line-height:1.08;letter-spacing:-.05em;margin:10px 0 14px}
+.campaign-heading p,.campaign-copy p{color:var(--muted,#53616f);line-height:1.65}
+.campaign-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2.5vw,32px)}
+.campaign-card{display:flex;flex-direction:column;min-width:0;border:1px solid var(--line,#d5dce4);border-radius:22px;overflow:hidden;background:var(--inner-surface,#fff);box-shadow:0 8px 24px #1723390b}
+.campaign-art{position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;min-height:clamp(145px,17vw,245px);isolation:isolate}
+.campaign-social{background:linear-gradient(125deg,#fce8ed,#f5c8d6 48%,#eedcf7);color:#ae2054}
+.campaign-support{background:linear-gradient(125deg,#f5e9eb,#f6d4d9 52%,#f9e8e5);color:#b71935}
+.campaign-art::before,.campaign-art::after{content:"";position:absolute;z-index:-1;border:1px solid currentColor;opacity:.14;border-radius:50%;width:55%;aspect-ratio:1;transform:translate(65%,38%)}
+.campaign-art::after{width:75%;transform:translate(49%,32%)}
+.campaign-art-icon{display:grid;place-items:center;width:clamp(72px,8vw,112px);aspect-ratio:1;border-radius:26px;background:#ffffffbc;box-shadow:0 10px 26px #68334419;transform:rotate(-5deg)}
+.campaign-support .campaign-art-icon{transform:rotate(4deg)}
+.campaign-art-icon svg{width:53%;height:53%}
+.campaign-copy{display:flex;flex-direction:column;align-items:flex-start;flex:1;padding:clamp(20px,2.5vw,36px)}
+.campaign-copy h2{font-size:clamp(1.45rem,2.3vw,2.15rem);letter-spacing:-.035em;line-height:1.2;margin:8px 0}
+.campaign-copy p{margin:0 0 24px}
+.campaign-action{display:inline-flex;align-items:center;gap:8px;margin-top:auto;padding:11px 16px;border:1px solid var(--line,#d5dce4);border-radius:10px;color:var(--brand,#c91029)!important;font-weight:700;text-decoration:none!important}
+.campaign-action svg{width:19px;height:19px}
+.campaign-action:hover,.campaign-action:focus-visible{border-color:var(--brand,#c91029);background:var(--soft,#f1f3f5)}
+@media(max-width:760px){.campaign-grid{grid-template-columns:1fr}.campaign-art{min-height:150px}}

@@ -1,0 +1,6 @@
+export const packages=[
+  {name:'Temel',price:'6.500',time:25,desc:'Kaporta, motor ve yürüyen aksamın durumunu öğrenmek isteyenler için.',features:['Kaporta ve boya ölçümü','Motor, şanzıman ve alt mekanik kontrolü','Yol testi ve dyno','OBD arıza taraması ve hasar kaydı sorgusu']},
+  {name:'Uzman',price:'7.500',time:30,desc:'Temel paketin kontrollerine fren, süspansiyon ve güvenlik donanımlarını ekler.',features:['Temel paketteki tüm kontroller','Fren ve süspansiyon testleri','İç ve dış donanım, fiziksel airbag kontrolü','Conta kaçak testi ve üç aşamalı kilometre kontrolü']},
+  {name:'Dolu Dolu',popular:true,price:'12.500',time:40,desc:'Motorun durumunu ve aracın hasar geçmişini daha yakından incelemek isteyenler için.',features:['Uzman paketindeki teknik kontroller','Motor aşınma ve duman testleri','Mor ışık incelemesi','Tramer 360 ile hasar ve değişen parça detayları']},
+  {name:'OtoTR 360 Güvence',price:'17.500',time:45,desc:'Kapsamlı ekspertizle birlikte uygun araçlara geri alım güvencesi sunar.',features:['Dolu Dolu paketindeki tüm kontroller','7 gün / 1.000 km geri alım güvencesi','En fazla 60 aylık ve 100.000 km’ye kadar araçlar','Güvence başvurusu yazılı koşullara göre değerlendirilir.']}
+];

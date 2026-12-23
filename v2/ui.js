@@ -1,5 +1,8 @@
+import {packages} from './package-data.js?v=1';
+import './price-rail.js?v=1';
+import {branchCard,refreshBranchStatus} from './branch-card.js?v=2';
 import './forms.js?v=20261221-franchise-geography';
-import {frontPosts,branchData,phone,wa,slug,contact,lineup,cards,href,detail,route,h,schema} from './render.js?v=perf-seo-20261221';
+import {frontPosts,branchData,phone,wa,slug,contact,lineup,cards,href,detail,route,h,schema} from './render.js?v=branch-layout-r20';
 const base=document.body.dataset.root;
 const files=document.body.dataset.files||base;
 const state=JSON.parse(document.getElementById('public-data').textContent);
@@ -14,7 +17,8 @@ function goSection(id){
  if(!target)return;
  const url=new URL(location.href);url.hash=id;
  if(location.hash!==url.hash)history.pushState(history.state,'',url.href);
- target.scrollIntoView({behavior:'instant',block:'start'});
+ if(target===document.body){window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});return}
+ target.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});
 }
 const drawn = {
   phone:'<path d="M6.3 3H4a2 2 0 0 0-2 2.2C3 14 10 21 18.8 22a2 2 0 0 0 2.2-2v-2.4a2 2 0 0 0-1.4-1.9l-3.1-1a2 2 0 0 0-2 .5L13 16.6A16 16 0 0 1 7.4 11L9 9.5a2 2 0 0 0 .4-2l-1.1-3A2 2 0 0 0 6.3 3Z"/>',
@@ -45,13 +49,9 @@ const drawn = {
 function icon(name){return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">'+drawn[name]+'</svg>';}
 $$('i[data-i]').forEach(el=>el.outerHTML=icon(el.dataset.i));
 const urlBase='https://ototr.com';
-const packages=[
-  {name:'Temel',price:'6.500',time:25,desc:'Kaporta, motor ve yürüyen aksamın durumunu öğrenmek isteyenler için.',features:['Kaporta ve boya ölçümü','Motor, şanzıman ve alt mekanik kontrolü','Yol testi ve dyno','OBD arıza taraması ve hasar kaydı sorgusu']},
-  {name:'Uzman',price:'7.500',time:30,desc:'Temel paketin kontrollerine fren, süspansiyon ve güvenlik donanımlarını ekler.',features:['Temel paketteki tüm kontroller','Fren ve süspansiyon testleri','İç ve dış donanım, fiziksel airbag kontrolü','Conta kaçak testi ve üç aşamalı kilometre kontrolü']},
-  {name:'Dolu Dolu',popular:true,price:'12.500',time:40,desc:'Motorun durumunu ve aracın hasar geçmişini daha yakından incelemek isteyenler için.',features:['Uzman paketindeki teknik kontroller','Motor aşınma ve duman testleri','Mor ışık incelemesi','Tramer 360 ile hasar ve değişen parça detayları']},
-  {name:'OtoTR 360 Güvence',price:'17.500',time:45,desc:'Kapsamlı ekspertizle birlikte uygun araçlara geri alım güvencesi sunar.',features:['Dolu Dolu paketindeki tüm kontroller','7 gün / 1.000 km geri alım güvencesi','En fazla 60 aylık ve 100.000 km’ye kadar araçlar','Güvence başvurusu yazılı koşullara göre değerlendirilir.']}
-];
+
 let branches=records.filter(x=>x.kind==='branch').map(branchData);
+for(const place of document.querySelectorAll('.lineup'))place.innerHTML=lineup(records.filter(x=>!place.dataset.city||slug(x.details.city)===place.dataset.city),base,known,!!place.dataset.city);
 const points=[
   ['Kaporta & Boya','Boya kalınlığını parça parça ölçüyor, onarım izlerini ve değişen parçaları inceliyoruz.',['Boya kalınlığı ve lokal işlemler','Kaput, çamurluklar ve kapılar','Şasi, podye ve direkler'],0],
   ['Motor & Mekanik','Motorun çalışmasını, sıvı seviyelerini ve sızıntı izlerini inceliyor, bulguları rapora işliyoruz.',['Yağ ve soğutma sistemi','Rölanti ve motor sesi','Alt mekanik ve sızıntı kontrolleri'],0],
@@ -64,7 +64,8 @@ const points=[
   ['Fren & Süspansiyon','Fren kuvvetlerini ve süspansiyonun tekerlekler arasındaki dengesini değerlendiriyoruz.',['Ön ve arka aks fren kuvvetleri','Sağ ve sol tekerlekler arasındaki fark','Amortisör performansı'],1],
   ['Yol Testi','Uygun ve güvenli koşullarda aracın sürüş davranışını inceleyerek diğer teknik bulgularla birlikte değerlendiriyoruz.',['Hızlanma ve vites geçişlerinin gözlenmesi','Direksiyon, fren ve yol tutuş davranışı','Olağan dışı ses ve titreşimlerin değerlendirilmesi'],0]
 ];
-let chosen=2, branchId=state.branch||branches[0]?.id, currentPoint=0;
+const requestedPackage=new URLSearchParams(location.search).get("paket");
+let chosen=requestedPackage!==null && /^[0-3]$/.test(requestedPackage)?Number(requestedPackage):2, branchId=state.branch||branches[0]?.id, currentPoint=0;
 const header=$('.header'), nav=$('#menu'), menuButton=$('.menu-button'), corp=$('#corporate'), corpButton=$('#kurumsal');
 function openCorp(value){corp.hidden=!value;corpButton.setAttribute('aria-expanded',value)}
 function openNav(value){nav.classList.toggle('open',value);menuButton.setAttribute('aria-expanded',value);menuButton.setAttribute('aria-label',value?'Menüyü kapat':'Menüyü aç');if(!value)openCorp(false)}
@@ -75,7 +76,23 @@ nav.addEventListener('click',e=>{
  if(document.getElementById(id)){e.preventDefault();openNav(false);goSection(id);syncNav()}
 });
 menuButton.onclick=()=>openNav(!nav.classList.contains('open'));
-corpButton.onclick=()=>openCorp(corp.hidden);
+const company=corpButton.closest('.company');
+const canHover=window.matchMedia('(min-width: 921px) and (hover: hover) and (pointer: fine)');
+let corpCloseTimer;
+company.addEventListener('pointerenter',e=>{
+ if(!canHover.matches||e.pointerType!=='mouse')return;
+ clearTimeout(corpCloseTimer);openCorp(true);
+});
+company.addEventListener('pointerleave',e=>{
+ if(!canHover.matches||e.pointerType!=='mouse')return;
+ clearTimeout(corpCloseTimer);
+ corpCloseTimer=setTimeout(()=>{if(!company.contains(document.activeElement)||!document.activeElement.matches(':focus-visible'))openCorp(false)},160);
+});
+corpButton.onclick=e=>{
+ if(canHover.matches&&e.detail>0){clearTimeout(corpCloseTimer);openCorp(true)}
+ else openCorp(corp.hidden);
+};
+company.addEventListener('focusout',e=>{if(!company.contains(e.relatedTarget))openCorp(false)});
 document.addEventListener('click',event=>{
  if(!event.target.closest('.company'))openCorp(false);
  if(!header.contains(event.target)||event.target.closest('a, [data-panel]'))openNav(false);
@@ -132,34 +149,34 @@ if($('#package-list'))$('#package-list').innerHTML=packages.map((p,i)=>'<button 
 function selectPackage(i){
  chosen=i;if(!$('#package-info'))return;const p=packages[i];
  $$('[data-pack]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.pack)===i));
- $('#package-info').innerHTML='<h3 class="package-name-line"><span class="package-name">'+p.name+'</span>'+popularBadge(p)+'</h3><p>'+p.desc+'</p>'+checks(p.features)+(i===3?'<button class="text-action" data-panel="guarantee">Güvence koşullarını incele</button>':'')+button('Bu Paketle Randevu Al','book');
+ $('#package-info').innerHTML='<h3 class="package-name-line"><span class="package-name">'+p.name+'</span>'+popularBadge(p)+'</h3><p>'+p.desc+'</p>'+checks(p.features)+(i===3?'<button class="text-action" data-panel="guarantee">Güvence koşullarını incele</button>':'')+button('Bu Paketle Randevu Al','book')+'<p class="package-panel-note"><span aria-hidden="true">i</span> Fiyatlara KDV dahildir. Süreler yaklaşık olarak verilmiştir.</p>';
 }
 $$('[data-pack]').forEach(b=>b.onclick=()=>selectPackage(+b.dataset.pack));selectPackage(chosen);
 const normalize=t=>t.toLocaleLowerCase('tr-TR').replaceAll('ı','i').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const branchList=$('#branch-list'),branchInfo=$('#branch-info'),branchFilter=$('#branch-filter'),locationMsg=$('#location-message');
 let distances=null;
 function selectBranch(id){
- branchId=id;
  const b=branches.find(x=>x.id===id);if(!b)return;
- setDock(b);if(!branchInfo)return;
- $$('[data-branch]').forEach(el=>el.setAttribute('aria-pressed',Number(el.dataset.branch)===id));
- const record=records.find(x=>x.kind==='branch'&&+x.details.bookingId===id);
+ branchId=id;setDock(b);
+ $$('[data-branch]').forEach(el=>el.setAttribute('aria-pressed',String(+el.dataset.branch===id)));
+ if(!branchInfo)return;
+ const record=records.find(x=>x.kind==='branch'&&+x.details.bookingId===id);if(!record)return;
  branchInfo.hidden=false;
- branchInfo.innerHTML='<h3>'+h(b.city)+' '+h(b.town)+'</h3><p>'+h(b.address)+'</p><p class="hours">Hafta içi '+h(b.hours)+'<br>'+h(b.weekend)+'</p><div class="actions">'+button('Randevu Al','book')+'<a class="btn secondary" href="'+h(b.map)+'" target="_blank" rel="noopener noreferrer">'+icon('map')+'Yol Tarifi</a></div><div class="morelinks branch-links"><a href="'+href(record,base,known)+'">'+icon('store')+'<span>Şube detayları</span></a><a class="branch-call" href="'+phone(b.phone)+'" aria-label="'+h(b.town)+' şubesini ara, '+h(b.phone)+'">'+icon('phone')+'<span>Ara<small>'+h(b.phone)+'</small></span></a><a href="'+homeWhatsAppLink(b.wa)+'" target="_blank" rel="noopener noreferrer">'+icon('whatsapp')+'<span>WhatsApp</span></a></div>';
+ branchInfo.innerHTML=branchCard(record,base,href(record,base,known),phone(b.phone),homeWhatsAppLink(b.wa));
 }
 function renderBranches(nearest=false){
- if(!branchFilter)return;
+ if(!branchFilter||!branchList)return;
  const search=normalize(branchFilter.value.trim());
- let list=branches.filter(b=>normalize([b.city,b.town,b.city,b.address].join(' ')).includes(search));
+ let list=branches.filter(b=>normalize([b.city,b.town,b.address].join(' ')).includes(search));
  if(distances)list.sort((a,b)=>distances[a.id]-distances[b.id]);
- branchList.innerHTML=list.map(b=>'<button class="select-row" data-branch="'+b.id+'">'+icon('pin')+'<span class="copy">'+h(b.town)+'<small>'+h(b.city)+(distances?' · '+distances[b.id].toLocaleString('tr-TR',{maximumFractionDigits:1})+' km (kuş uçuşu)':'')+'</small></span><span class="radio"></span></button>').join('');
+ branchList.innerHTML=list.map(b=>'<button type="button" class="select-row" data-branch="'+b.id+'" aria-pressed="false">'+icon('pin')+'<span class="copy">'+h(b.town)+'<small>'+h(b.city)+(distances?' · '+distances[b.id].toLocaleString('tr-TR',{maximumFractionDigits:1})+' km':'')+'</small></span><span class="radio"></span></button>').join('');
  if(!list.length){
-  branchInfo.hidden=true;setDock();
-  branchList.innerHTML='<p>Bu bölgede şube bulunamadı.</p><button class="text-action" id="all-branches">Tüm şubeleri göster</button>';
+  if(branchInfo){branchInfo.hidden=true;branchInfo.innerHTML=''}
+  setDock();branchList.innerHTML='<p>Bu bölgede şube bulunamadı.</p><button class="text-action" id="all-branches">Tüm şubeleri göster</button>';
   $('#all-branches').onclick=()=>{branchFilter.value='';renderBranches()};return;
  }
- $$('[data-branch]').forEach(b=>b.onclick=()=>selectBranch(+b.dataset.branch));
- selectBranch(nearest||!list.some(b=>b.id===branchId)?list[0].id:branchId)
+ $$('[data-branch]',branchList).forEach(b=>b.onclick=()=>selectBranch(+b.dataset.branch));
+ selectBranch(nearest||!list.some(b=>b.id===branchId)?list[0].id:branchId);
 }
 if(branchFilter){
  branchFilter.oninput=()=>{locationMsg.hidden=true;renderBranches()};
@@ -705,3 +722,30 @@ if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!matchMedia('(prefers
  }),{threshold:.4});
  document.querySelectorAll('[data-count-to]').forEach(el=>observer.observe(el));
 })();
+
+
+// Pointer feedback for the decision cards and the vehicle photograph.
+(()=>{
+ const fine=matchMedia('(hover: hover) and (pointer: fine)');
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const selector='.gv-decision,.gv-visual';
+ function reset(el){
+  for(const key of ['--pointer-x','--pointer-y','--gv-rx','--gv-ry','--gv-pan-x','--gv-pan-y'])el.style.removeProperty(key);
+ }
+ document.addEventListener('pointermove',e=>{
+  if(e.pointerType!=='mouse'||!fine.matches||reduced.matches)return;
+  const el=e.target.closest(selector);if(!el)return;
+  const r=el.getBoundingClientRect();if(!r.width||!r.height)return;
+  const x=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));
+  const y=Math.max(0,Math.min(1,(e.clientY-r.top)/r.height));
+  el.style.setProperty('--pointer-x',x*100+'%');el.style.setProperty('--pointer-y',y*100+'%');
+  el.style.setProperty('--gv-rx',(0.5-y)*4+'deg');el.style.setProperty('--gv-ry',(x-0.5)*4+'deg');
+  el.style.setProperty('--gv-pan-x',(0.5-x)*5+'px');el.style.setProperty('--gv-pan-y',(0.5-y)*5+'px');
+ },{passive:true});
+ document.addEventListener('pointerout',e=>{
+  const el=e.target.closest(selector);if(el&&!el.contains(e.relatedTarget))reset(el);
+ },{passive:true});
+})();
+
+setInterval(()=>{if(!document.hidden)refreshBranchStatus()},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshBranchStatus()});

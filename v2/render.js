@@ -1,3 +1,4 @@
+import {branchCard} from './branch-card.js?v=2';
 export const h=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const slug=s=>String(s||'').toLocaleLowerCase('tr').replaceAll('ı','i').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const mobile=s=>'90'+String(s).replace(/\D/g,'').slice(-10);
@@ -89,7 +90,7 @@ export const phone=s=>'tel:+'+mobile(s);
 export const wa=s=>'https://wa.me/'+mobile(s);
 export const branchData=x=>{let d=x.details;return {id:+d.bookingId,city:d.city,town:d.district,address:d.address,phone:d.phone,wa:d.whatsapp,map:d.mapsUrl,lat:+d.lat,lon:+d.lon,hours:d.weekdays,weekend:'Cumartesi '+d.saturday+' · Pazar '+d.sunday,slug:x.slug}};
 export function lineup(rows,base,known,full=false){
- return rows.filter(x=>x.kind==='branch').map(x=>`<article class="station"><div class="station-header"><b><a href="${href(x,base,known)}">${h(x.details.city)} · ${h(x.details.district)}</a></b><a class="station-detail" href="${href(x,base,known)}">Şubeyi incele</a></div>${full?'<div class="station-facts"><p>'+h(x.details.address)+'</p><p>Hafta içi: '+h(x.details.weekdays)+'<br>Cumartesi: '+h(x.details.saturday)+' · Pazar: '+h(x.details.sunday)+'</p></div>':''}<div class="station-actions"><a class="station-call" href="${phone(x.details.phone)}" aria-label="${h(x.details.district)} şubesini ara, ${h(x.details.phone)}"><span>${h(x.details.phone)}</span></a><a class="station-map" href="${h(x.details.mapsUrl)}" target="_blank" rel="noopener noreferrer" aria-label="${h(x.details.district)} şubesinin konumunu aç">Konum</a></div></article>`).join('');
+ return rows.filter(x=>x.kind==='branch').map(x=>branchCard(x,base,href(x,base,known),phone(x.details.phone),wa(x.details.whatsapp||x.details.phone))).join('');
 }
 const editorialImage=(p,files)=>asset(p.details.image,files)||files+'assets/'+(/nilufer/.test(p.slug)?'nilufer.webp':/inegol/.test(p.slug)?'kiyi.webp':/gebze/.test(p.slug)?'hero.webp':/rapor/i.test(p.details.category)?'rapor.jpg':/paket/i.test(p.details.category)?'c1.webp':/randevu/i.test(p.details.category)?'hero.webp':'c1.webp');
 export function cards(posts,base,known,files=base,editorial=false){

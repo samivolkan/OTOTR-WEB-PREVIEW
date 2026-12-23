@@ -20,8 +20,8 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","@id":"https://ototr.com/#website","url":"https://ototr.com/","name":"OtoTR Ekspertiz","inLanguage":"tr-TR","publisher":{"@id":"https://ototr.com/#ototr"}}</script>
 
 
-<script src="./config.js" defer></script><script type="module" src="./ui.js?v=home-polish-20261223-r10"></script><link rel="stylesheet" href="./support.css?v=35d8d92548e0"><script type="module" src="./support.js?v=premium-20261222-r2"></script><link id="coast-style" rel="stylesheet" href="./kiyi.css?v=530b7b4372894d" media="all">
-<link rel="stylesheet" href="./inner.css?v=home-spacing-20261223-r11"><script src="./theme.js?v=header-stable-20261222-r4"></script></head>
+<script src="./config.js" defer></script><script type="module" src="./ui.js?v=package-note-r23"></script><link rel="stylesheet" href="./support.css?v=35d8d92548e0"><script type="module" src="./support.js?v=premium-20261222-r2"></script><link id="coast-style" rel="stylesheet" href="./kiyi.css?v=530b7b4372894d" media="all">
+<link rel="stylesheet" href="./inner.css?v=package-alignment-r22"><script src="./theme.js?v=header-stable-20261222-r4"></script><link rel="stylesheet" href="./guide-design.css?v=4"><link rel="stylesheet" href="./branch-card.css?v=4"><link rel="stylesheet" href="./report-preview.css?v=4"><link rel="stylesheet" href="package-note.css?v=1"></head>
 <body id="anasayfa" data-files="./" data-root="./" data-view="home" data-page="" data-kind="">
 
 <a class="skip" href="#icerik">İçeriğe geç</a>
@@ -33,7 +33,7 @@
       <a href="#paketler">Ekspertiz Paketleri</a>
       <a href="#subeler">Şubeler</a>
       <a href="./franchise/">Franchise</a>
-      <a href="./blog/">Blog</a><div class="company">
+      <a href="./blog/">Blog</a><a href="./kampanyalar/">Kampanyalar</a><div class="company">
         <button id="kurumsal" aria-expanded="false" aria-controls="corporate">Kurumsal <i data-i="chevron"></i></button>
         <div id="corporate" hidden>
           <a href="./kurumsal/">Hakkımızda</a>
@@ -73,7 +73,7 @@
     <div class="hero-stage">
       <div class="horizon coast-only"></div><div class="studio">
         <div class="photograph">
-          <img class="coast-only" src="./assets/kiyi.webp" srcset="./assets/kiyi-768.webp 768w, ./assets/kiyi-1200.webp 1200w, ./assets/kiyi.webp 1536w" sizes="(max-width: 760px) 100vw, 70vw" alt="Dağların önünde, göl kıyısında gümüş renkli otomobil" fetchpriority="high" width="1536" height="1024">
+          <img class="coast-only" src="./assets/kiyi.webp" srcset="./assets/karar-porsche-768.webp 768w, ./assets/karar-porsche-1200.webp 1200w, ./assets/kiyi.webp 1536w" sizes="(max-width: 760px) 100vw, 70vw" alt="Dağların önünde, göl kıyısında gümüş renkli otomobil" fetchpriority="high" width="1536" height="1024">
         </div>
         <div class="points" role="group" aria-label="Araç üzerindeki ekspertiz noktaları">
           <button type="button" class="point bonnet active" data-point="0" aria-label="Kaporta ve boya kontrolünü incele" aria-pressed="true">
@@ -159,7 +159,7 @@
     <div class="package-layout">
       <div>
         <div id="package-list" aria-label="Paket seçin" role="group"><div class="package-overview"><div><div class="package-summary-line"><b>Temel</b><b class="rate">6.500 TL</b></div><p>Kaporta ve boya, motor, mekanik ve OBD taraması</p></div><div><div class="package-summary-line"><b>Uzman</b><b class="rate">7.500 TL</b></div><p>Fren, süspansiyon, airbag ve kilometre kontrolü</p></div><div><div class="package-summary-line"><b>Dolu Dolu</b><span class="popular-badge">En Çok Tercih Edilen</span><b class="rate">12.500 TL</b></div><p>Motor aşınma, mor ışık, duman testi ve Tramer 360</p></div><div><div class="package-summary-line"><b>360 Güvence</b><b class="rate">17.500 TL</b></div><p>Uygun araçlar için 7 gün veya 1.000 km geri alım güvencesi</p></div></div></div>
-        <p class="subnote">Fiyatlara KDV dahildir. Süreler yaklaşık olarak verilmiştir.</p>
+
       </div>
       <div id="package-info" aria-live="polite"></div>
     </div>
@@ -216,7 +216,7 @@ Alaka güzel ustaların aracı detaylı incelemeleri bizi memnun etti</blockquot
                     <a class="journey-card" href="./rapor-sorgula/"><span class="journey-icon"><i data-i="file"></i></span><span class="journey-copy"><strong>Raporu doğrula</strong><span>Rapor numarası ve plaka ile OTOTR kaydını güvenli biçimde sorgulayın.</span></span><span class="journey-chevron" aria-hidden="true">›</span></a>
                 </div>
             </div>
-        </div><div class="imported-content home-guide home-guide-1">
+        </div><div class="imported-content home-guide home-guide-1" id="kontrol-kapsami">
             <div>
                 <div>
                     <div><span>Kontrol kapsamı</span>
@@ -252,26 +252,14 @@ Alaka güzel ustaların aracı detaylı incelemeleri bizi memnun etti</blockquot
                     </div>
                 </div>
             </div>
-        </div><div class="imported-content home-guide home-guide-2">
-            <div>
-                <div>
-                    <div><span>?</span>
-                        <div><b>OTOTR Karar Rehberi</b><small>Paket ve rapor okuma desteği</small></div>
-                    </div>
-                    <div>Aracın yaşı, kilometresi ve değerlendirmek istediğiniz risk başlıkları; doğru paket kapsamını seçmenize yardımcı olacak şekilde birlikte ele alınır.</div>
-                    <div><span>Hangi paket bana uygun?</span><span>OBD taraması ne işe yarar?</span><span>Raporu nasıl okumalıyım?</span></div><a href="#paketler">Şimdi paketleri karşılaştır</a>
-                </div>
-                <div><span>Karar desteği</span>
-                    <h2>Teknik bilgiyi daha anlaşılır bir karara dönüştürün.</h2>
-                    <p>OTOTR karar rehberi; araç bilgilerinize göre paket kapsamlarını karşılaştırmanıza, ekspertiz raporundaki teknik başlıkları anlamanıza ve doğru kontrol adımına yönelmenize yardımcı olur.</p>
-                    <div>
-                        <div><b>PK</b><span><strong>Paket yönlendirmesi</strong>Yaş, kilometre ve risk beklentisine göre kapsamları karşılaştırır.</span></div>
-                        <div><b>RP</b><span><strong>Rapor okuma desteği</strong>Kritik ve takip gerektiren alanların ne ifade ettiğini açıklar.</span></div>
-                        <div><b>!</b><span><strong>Doğru sorumluluk sınırı</strong>Bilgilendirme içerikleri teknik ekspertizin veya resmi kayıtların yerine geçmez.</span></div>
-                    </div>
-                </div>
-            </div>
-        </div><div class="imported-content home-guide home-guide-3">
+        </div><div class="imported-content home-guide gv" id="karar-rehberi">
+ <div class="gv-intro"><div><span class="gv-eyebrow">OTOTR · Karar desteği</span>
+ <h2>Teknik bilgiyi daha anlaşılır bir karara dönüştürün.</h2>
+ <p>Paket kapsamlarını karşılaştırın, elektronik kontrolleri ve rapor bulgularını daha yakından tanıyın.</p></div>
+ <div class="gv-visual"><span>Araç incelemesi</span><picture class="gv-photo"><source srcset="./assets/karar-porsche-768.webp 768w, ./assets/karar-porsche-1200.webp 1200w" sizes="(max-width: 800px) 90vw, 40vw"><img src="./assets/karar-porsche-1200.webp" alt="Koyu renkli stüdyoda önden ve yandan görünen kırmızı Porsche 911" width="1200" height="800" loading="lazy" decoding="async"></picture></div></div>
+ <div class="gv-decisions"><a class="gv-decision" href="#paketler"><span class="gv-iconbox"><svg class="gv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="2"/><rect x="3" y="15" width="18" height="5" rx="2"/><path d="M7 6.5h7M7 17.5h7"/></svg></span><h3>Paket seçimi</h3><p>Araç yaşı, kilometre ve ihtiyaçlarınıza göre kapsamları karşılaştırın.</p><span class="gv-link">Paketleri karşılaştır <span aria-hidden="true">↗</span></span></a><a class="gv-decision" href="#kontrol-kapsami"><span class="gv-iconbox"><svg class="gv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg></span><h3>OBD kontrolü</h3><p>Elektronik taramanın hangi bilgileri sunduğunu keşfedin.</p><span class="gv-link">Kontrol kapsamı <span aria-hidden="true">↗</span></span></a><a class="gv-decision" href="#rapor-rehberi"><span class="gv-iconbox"><svg class="gv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h9l5 5v15H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z"/><path d="M14 2v6h6M8 12h8M8 16h8"/></svg></span><h3>Raporu okuma</h3><p>Bulguları ve uzman notlarını birlikte değerlendirmeyi öğrenin.</p><span class="gv-link">Rapor rehberi <span aria-hidden="true">↗</span></span></a></div>
+ <p class="gv-note"><svg class="gv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 9 4v6c0 5-4 8-9 10-5-2-9-5-9-10V6z"/><path d="m8 12 3 3 5-6"/></svg><span>Bilgilendirme içerikleri teknik ekspertizin veya resmi kayıtların yerine geçmez.</span></p>
+</div><div class="imported-content home-guide home-guide-3">
             <div>
                 <div>
                     <div><span>Güvence ve itiraz yönetimi</span>
@@ -299,33 +287,20 @@ Alaka güzel ustaların aracı detaylı incelemeleri bizi memnun etti</blockquot
                 </div>
                 <p>Ekspertiz raporu, kontrol tarihinde tespit edilen teknik bulguları gösterir; resmi sicil, kriminal inceleme veya bilirkişi raporu yerine geçmez.</p>
             </div>
-        </div><div class="imported-content home-guide home-guide-4">
-            <div>
-                <div>
-                    <span>Oto ekspertiz rehberi</span>
-                    <h2>Oto ekspertiz nedir, neden gereklidir?</h2>
-                    <p>Oto ekspertiz; ikinci el bir aracın mevcut durumunu ölçüm, test ve görsel kontrollerle ortaya koyan tarafsız inceleme sürecidir. Amaç yalnızca boyalı veya değişen parçaları bulmak değil; motor, mekanik, fren, süspansiyon, elektronik sistemler ve güvenlik ekipmanları hakkında satın alma kararını etkileyebilecek bulguları anlaşılır bir raporda toplamaktır.</p>
-                    <p>OTOTR şubelerinde araç kabulden dijital rapora kadar standart bir kontrol akışı uygulanır. Seçtiğiniz paketin kapsamına göre kaporta ve boya ölçümü, motor-mekanik inceleme, OBD arıza taraması, fren ve süspansiyon testleri gerçekleştirilir. Böylece aracın görünen yüzüyle yetinmeden olası riskleri ve takip edilmesi gereken noktaları değerlendirebilirsiniz.</p>
-                    <div><a href="./randevu/">Oto ekspertiz randevusu al</a><a href="#paketler">Paketleri ve kapsamı incele</a></div>
-                </div>
-                <div>
-                    <h2>Ekspertiz raporunda neler kontrol edilir?</h2>
-                    <ul>
-                        <li>Kaporta, boya kalınlığı, değişen ve lokal boya tespiti</li>
-                        <li>Şasi, podye ve aracın yapısal noktalarının incelenmesi</li>
-                        <li>Motor, şanzıman, yağ kaçağı ve mekanik durum kontrolleri</li>
-                        <li>OBD arıza kodları, elektronik sistemler, ABS ve airbag taraması</li>
-                        <li>Fren, süspansiyon, yürüyen aksam ve güvenlik testleri</li>
-                        <li>Bulguların anlaşılır ve doğrulanabilir dijital raporda sunulması</li>
-                    </ul>
-                    <p>3 aktif OTOTR şubesinden size uygun olanı seçebilirsiniz.</p>                </div>
-            </div>
-        </div><div class="imported-content home-guide home-guide-5">
+        </div><div class="imported-content home-guide gv" id="oto-ekspertiz-rehberi">
+ <div class="gv-guidegrid"><div><span class="gv-eyebrow">Oto ekspertiz rehberi</span>
+ <h2>Oto ekspertiz nedir, neden gereklidir?</h2>
+ <p>Oto ekspertiz, ikinci el bir aracın mevcut durumunu ölçüm, test ve görsel kontrollerle ortaya koyan tarafsız bir incelemedir. Bulgular, satın alma kararınızı destekleyen bir raporda toplanır.</p>
+ <p>OTOTR şubelerinde araç kabulünden dijital rapora kadar kontroller, seçtiğiniz paketin kapsamına göre yürütülür.</p>
+ <div class="gv-actions"><a class="gv-primary" href="./randevu/">Randevu al <span aria-hidden="true">↗</span></a><a class="gv-secondary" href="#paketler">Paketleri incele</a></div></div>
+ <div><h2 class="gv-subhead">Raporda neler kontrol edilir?</h2><ul class="gv-checks"><li class="gv-check"><span class="gv-iconbox"><svg class="gv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 15 2-6 4-3h7l4 4 2 5v3h-3m-14 0H2v-3h20M8 18h8M5 12h15"/><circle cx="6.5" cy="18" r="2"/><circle cx="17.5" cy="18" r="2"/></svg></span><div><h3>Kaporta ve boya</h3><p>Boya kalınlığı, lokal işlemler ve değişen parçalar.</p></div></li><li class="gv-check"><span class="gv-iconbox"><svg class="gv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3v18M19 3v18M5 7h14M5 17h14M8 10l8 4M16 10l-8 4"/></svg></span><div><h3>Şasi ve yapı</h3><p>Şasi, podye ve taşıyıcı noktalardaki bulgular.</p></div></li><li class="gv-check"><span class="gv-iconbox"><svg class="gv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h3l3-4h7l3 4h3v7h-5l-2 3H8l-3-4H3zM9 3h6M12 3v3"/></svg></span><div><h3>Motor ve mekanik</h3><p>Motor, şanzıman ve olası yağ kaçakları.</p></div></li><li class="gv-check"><span class="gv-iconbox"><svg class="gv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v4m6-4v4M9 18v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4"/></svg></span><div><h3>Elektronik sistemler</h3><p>OBD kayıtları, ABS ve airbag taraması.</p></div></li><li class="gv-check"><span class="gv-iconbox"><svg class="gv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="m9 9-3-3m9 3 3-3m-6 9v6"/></svg></span><div><h3>Fren ve süspansiyon</h3><p>Fren performansı ve yürüyen aksam.</p></div></li><li class="gv-check"><span class="gv-iconbox"><svg class="gv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h9l5 5v15H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z"/><path d="M14 2v6h6M8 12h8M8 16h8"/></svg></span><div><h3>Dijital rapor</h3><p>Bulguların uzman notlarıyla sunulması.</p></div></li></ul>
+ <p class="gv-branch">Size uygun <a href="#subeler">OTOTR şubesini bulun →</a></p></div></div>
+</div><div class="imported-content home-guide home-guide-5" id="rapor-rehberi">
                 <div>
                     <div>
 
 
-                                <img src="./assets/migrated/rapor-ornegi.jpg" alt="Örnek OTOTR ekspertiz raporu sayfaları" loading="lazy" decoding="async" width="1200" height="1001">
+                                <a class="rp-home-link" href="./kurumsal/ornek-ekspertiz-raporu/"><img src="./assets/report-preview/temsili-rapor.svg" alt="OTOTR ekspertiz raporu sayfalarının açık zeminli sunumu" loading="lazy" decoding="async" width="1800" height="1500"><strong>Örnek Ekspertiz Raporu ↗</strong></a>
                             <small>Örnek rapor gösterimidir</small>
 
                     </div>

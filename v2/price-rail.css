@@ -1,0 +1,34 @@
+.price-rail{
+ position:fixed;right:0;top:44%;z-index:30;display:flex;align-items:center;gap:10px;
+ padding:14px 10px;border:0;border-radius:12px 0 0 12px;background:var(--brand,#d51020);
+ color:#fff;box-shadow:0 5px 20px #17233935;cursor:pointer;font-family:inherit;font-size:.79rem;font-weight:700;line-height:1.2;
+}
+.price-rail svg{width:21px;height:21px;flex:none}
+.price-rail span{writing-mode:vertical-rl;letter-spacing:.04em;text-transform:uppercase}
+.price-rail:hover{filter:brightness(1.08)}
+.price-rail:focus-visible,.price-drawer a:focus-visible,.price-close:focus-visible{outline:3px solid #f5a623;outline-offset:3px}
+.price-drawer{
+ position:fixed;inset:0 0 0 auto;margin:0;width:min(430px,100vw);max-width:100vw;
+ height:100dvh;max-height:100dvh;padding:clamp(20px,4vw,32px);border:0;border-left:1px solid #d5dce4;
+ background:#fff;color:#202936;box-shadow:-12px 0 42px #17233932;overflow:auto;
+}
+.price-drawer::backdrop{background:#10182080}
+.price-drawer[open]{animation:price-slide-in .24s ease-out}
+@keyframes price-slide-in{from{transform:translateX(100%)}to{transform:translateX(0)}}
+.price-drawer-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.price-drawer-head span{color:#b10b2a;text-transform:uppercase;font-weight:750;font-size:.75rem;letter-spacing:.08em}
+.price-drawer-head h2{font-size:1.9rem;line-height:1.2;margin:6px 0 0;color:#202936}
+.price-close{display:grid;place-items:center;width:38px;height:38px;border:1px solid #d5dce4;border-radius:50%;background:#f2f4f7;color:#202936;font-size:1.65rem;cursor:pointer}
+.price-intro,.price-tax{color:#526171;line-height:1.5}
+.price-intro{margin:16px 0 22px}
+.price-items{display:grid;gap:10px}
+.price-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px;border:1px solid #d9dfe6;border-radius:13px;background:#f5f6f8;text-decoration:none!important;color:#202936!important}
+.price-item:hover{border-color:#c80e2d;background:#fff2f4}
+.price-item-name{display:grid;gap:4px}
+.price-item-name small{color:#526171}
+.price-item-amount{font-weight:750;white-space:nowrap}
+.price-item-amount span{color:#c80e2d}
+.price-tax{font-size:.82rem;margin:16px 0 22px}
+.price-all{display:block;padding:13px 18px;border-radius:12px;background:#c80e2d;color:white!important;text-decoration:none!important;text-align:center;font-weight:700}
+@media(max-width:760px){.price-rail{top:36%;padding:11px 7px;gap:7px;font-size:.7rem}.price-rail svg{width:17px;height:17px}}
+@media(prefers-reduced-motion:reduce){.price-drawer[open]{animation:none}}

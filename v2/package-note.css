@@ -1,0 +1,3 @@
+#package-info .package-panel-note{display:flex;align-items:center;align-self:flex-end;gap:8px;margin:20px 0 0;max-width:100%;font-size:.8rem;line-height:1.4;color:inherit;opacity:.82;text-align:right}
+#package-info .package-panel-note span{display:inline-grid;place-items:center;width:17px;height:17px;flex:none;border:1px solid currentColor;border-radius:50%;font-size:11px;font-weight:700}
+@media(min-width:761px){.package-layout #package-info .package-panel-note{margin-top:auto;padding-top:12px}}

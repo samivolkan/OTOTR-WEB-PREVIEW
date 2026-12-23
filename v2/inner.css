@@ -632,7 +632,7 @@ body[data-view=home] :is(#paketler,#subeler,#franchise,#sorular){scroll-margin-t
 }
 
 /* Keep navigation and section jumps stationary across pages. */
-html { scroll-behavior:auto!important }
+html { scroll-behavior:smooth!important }
 .header, .header :is(nav, a, button) { transition:none!important;animation:none!important }
 .header :is(a, button):hover { transform:none!important }
 html[data-scheme=light] body[data-view=home] .header { background:#fff;backdrop-filter:none }
@@ -1106,3 +1106,32 @@ html[data-scheme=dark] body[data-view=home] .header.scrolled{background:var(--sk
 
 /* Güvence düğmesi ile hızlı erişim kartları arasında güvenli boşluk. */
 body[data-view=home] .gateways{margin-top:12px}
+
+/* Kurumsal menüsünde fare geçişini kesintisiz tutar. */
+@media(min-width:921px) and (hover:hover) and (pointer:fine){
+ .company:has(>button[aria-expanded=true])::after{content:"";position:absolute;top:100%;left:0;width:100%;height:24px}
+}
+
+/* Align section navigation below the sticky header on every viewport. */
+body[data-view=home] :is(#paketler,#subeler,#franchise,#sorular){
+ scroll-margin-top:0;
+}
+
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}}
+
+/* Match the package detail panel to the four selection cards. */
+@media(min-width:761px){
+ .package-layout{align-items:stretch;row-gap:0}
+ .package-layout>div:first-child{display:contents}
+ .package-layout #package-list{grid-column:1;grid-row:1;align-content:stretch}
+ .package-layout .subnote{grid-column:1;grid-row:2}
+ .package-layout #package-info{
+  grid-column:2;grid-row:1;align-self:stretch;min-height:0;margin:0;
+  padding:clamp(18px,1.8vw,32px) clamp(22px,2.5vw,42px);
+  justify-content:center;
+ }
+ .package-layout #package-info h3{margin-bottom:10px}
+ .package-layout #package-info p{margin:0}
+ .package-layout #package-info .checks{margin:14px 0;gap:7px}
+ .package-layout #package-info .text-action{margin-bottom:10px}
+}
