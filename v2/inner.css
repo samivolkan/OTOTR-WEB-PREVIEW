@@ -1070,3 +1070,18 @@ html[data-scheme=dark] body[data-view=home] .header.scrolled{background:var(--sk
  .header #menu{gap:3px;padding:5px 7px}
  .header #menu>a:not(.mobile-link),.header #menu>.company>button{padding:0 9px;font-size:.9rem}
 }
+
+/* Home hero and guarantee */
+@media(min-width:921px){
+ body[data-view=home] .hero-stage{height:clamp(460px,36vw,680px);min-height:0}
+ body[data-view=home] .photograph img{mask-image:linear-gradient(180deg,transparent,#000 3%,#000 94%,transparent)}
+}
+.studio .point-cycle:not(:focus-visible){position:absolute;width:1px;height:1px;min-width:0;min-height:0;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.hero-copy .promise strong{font-weight:750;color:inherit}
+@media(prefers-reduced-motion:no-preference){
+ .hero-copy .promise{position:relative;border-radius:40px;padding:8px 14px;transition:box-shadow .25s ease,background-color .2s ease}
+ .hero-copy .promise:hover,.hero-copy .promise:focus-visible{box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 16%,transparent),0 5px 18px color-mix(in srgb,var(--brand) 28%,transparent)}
+ .hero-copy .promise::after{content:"";position:absolute;inset:0;padding:1.5px;border-radius:inherit;pointer-events:none;background:conic-gradient(from var(--beam-angle),transparent 0deg,transparent 245deg,var(--brand) 285deg,var(--brand) 304deg,transparent 338deg);mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude;animation:ot-beam 4s linear infinite}
+ .popular-badge{animation:ot-badge-glow 2s ease-in-out infinite}
+ @keyframes ot-badge-glow{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 20%,transparent),0 0 14px color-mix(in srgb,var(--brand) 30%,transparent)}}
+}

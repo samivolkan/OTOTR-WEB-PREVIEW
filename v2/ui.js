@@ -97,7 +97,7 @@ let pointPlaying=!reducedMotion.matches, pointTimer=null, pointVisible=true;
 function selectPoint(btn){
  currentPoint=Number(btn.dataset.point);
  pointButtons.forEach(b=>{const active=b===btn;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))});
- if(cycleButton)cycleButton.querySelector('.cycle-count').textContent=(currentPoint+1)+' / '+pointButtons.length;
+ if(cycleButton?.querySelector('.cycle-count'))cycleButton.querySelector('.cycle-count').textContent=(currentPoint+1)+' / '+pointButtons.length;
 }
 function syncPointCycle(){
  clearInterval(pointTimer);pointTimer=null;
