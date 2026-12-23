@@ -1085,3 +1085,24 @@ html[data-scheme=dark] body[data-view=home] .header.scrolled{background:var(--sk
  .popular-badge{animation:ot-badge-glow 2s ease-in-out infinite}
  @keyframes ot-badge-glow{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 20%,transparent),0 0 14px color-mix(in srgb,var(--brand) 30%,transparent)}}
 }
+/* Yerel önizleme - masaüstünde menü altı boşluğu azaltır. */
+@media(min-width:921px){
+ :root{--header:82px}
+ body[data-view=home] .header .bar{height:var(--header)}
+}
+/* Yerel önizleme: hızlı erişim kartlarını kahraman alanının altına alır. */
+
+.hero-copy .promise::after{display:none}
+@media(prefers-reduced-motion:no-preference){
+ .hero-copy .promise:hover strong,.hero-copy .promise:focus-visible strong{
+  background:linear-gradient(110deg,currentColor 34%,#b9c5d4 44%,#fff 49%,#b9c5d4 54%,currentColor 64%);
+  background-size:250% 100%;
+  background-clip:text;
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  animation:ot-metal 1.1s ease-out;
+ }
+}
+
+/* Güvence düğmesi ile hızlı erişim kartları arasında güvenli boşluk. */
+body[data-view=home] .gateways{margin-top:12px}
