@@ -137,6 +137,7 @@ if(cycleButton){
  syncPointCycle();
 }
 
+function packageChecks(items,level){return '<ul class="checks package-features">'+items.map((label,j)=>{const added=level>0&&j>0;return '<li class="'+(added?'feature-added':'feature-included')+'"><span class="feature-mark" aria-hidden="true">'+(added?'+':'✓')+'</span><span>'+(added?'<span class="sr-only">Ek kontrol: </span>':'')+label+'</span></li>'}).join('')+'</ul>'}
 function checks(items){return '<ul class="checks">'+items.map(label=>'<li>'+icon('done')+'<span>'+label+'</span></li>').join('')+'</ul>'}
 function amount(i){return packages[i].price+' TL'}
 function popularBadge(p){return p.popular?'<span class="popular-badge">En Çok Tercih Edilen</span>':''}
@@ -147,9 +148,9 @@ function official(path,text,ico='file',style='primary'){
 }
 if($('#package-list'))$('#package-list').innerHTML=packages.map((p,i)=>'<button class="select-row'+(p.popular?' popular-package':'')+'" data-pack="'+i+'"><span class="radio"></span><span class="copy">'+'<span class="package-name-line"><span class="package-name">'+p.name+'</span>'+popularBadge(p)+'</span><small class="package-meta"><span class="package-duration">'+p.time+' dk</span>'+(i===3?'<span class="package-guarantee">1.000 km Geri Alım Güvenceli Paket</span>':'')+'</small></span><span class="rate">'+amount(i)+'</span></button>').join('');
 function selectPackage(i){
- chosen=i;if(!$('#package-info'))return;const p=packages[i];
+ chosen=i;if(!$('#package-info'))return;const p=packages[i];$('#package-info').dataset.level=String(i);
  $$('[data-pack]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.pack)===i));
- $('#package-info').innerHTML='<h3 class="package-name-line"><span class="package-name">'+p.name+'</span>'+popularBadge(p)+'</h3><p>'+p.desc+'</p>'+checks(p.features)+(i===3?'<button class="text-action" data-panel="guarantee">Güvence koşullarını incele</button>':'')+button('Bu Paketle Randevu Al','book')+'<p class="package-panel-note"><span aria-hidden="true">i</span> Fiyatlara KDV dahildir. Süreler yaklaşık olarak verilmiştir.</p>';
+ $('#package-info').innerHTML='<h3 class="package-name-line"><span class="package-name">'+p.name+'</span>'+popularBadge(p)+'</h3><p>'+p.desc+'</p>'+packageChecks(p.features,i)+(i===3?'<button class="text-action" data-panel="guarantee">Güvence koşullarını incele</button>':'')+button('Bu Paketle Randevu Al','book')+'<p class="package-panel-note"><span aria-hidden="true">i</span> Fiyatlara KDV dahildir. Süreler yaklaşık olarak verilmiştir.</p>';
 }
 $$('[data-pack]').forEach(b=>b.onclick=()=>selectPackage(+b.dataset.pack));selectPackage(chosen);
 const normalize=t=>t.toLocaleLowerCase('tr-TR').replaceAll('ı','i').normalize('NFD').replace(/[\u0300-\u036f]/g,'');

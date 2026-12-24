@@ -1,3 +1,43 @@
 #package-info .package-panel-note{display:flex;align-items:center;align-self:flex-end;gap:8px;margin:20px 0 0;max-width:100%;font-size:.8rem;line-height:1.4;color:inherit;opacity:.82;text-align:right}
 #package-info .package-panel-note span{display:inline-grid;place-items:center;width:17px;height:17px;flex:none;border:1px solid currentColor;border-radius:50%;font-size:11px;font-weight:700}
 @media(min-width:761px){.package-layout #package-info .package-panel-note{margin-top:auto;padding-top:12px}}
+
+
+/* Paket seviyeleri */
+#package-list .select-row[data-pack="0"],#package-info[data-level="0"]{--pkg-bg:#f5f4f2;--pkg-line:#d9d6d1}
+#package-list .select-row[data-pack="1"],#package-info[data-level="1"]{--pkg-bg:#f5e8e9;--pkg-line:#e2bfc3}
+#package-list .select-row[data-pack="2"],#package-info[data-level="2"]{--pkg-bg:#edd3d7;--pkg-line:#d8a5af}
+#package-list .select-row[data-pack="3"],#package-info[data-level="3"]{--pkg-bg:#e5bec7;--pkg-line:#c9919f}
+#package-list .select-row{background:var(--pkg-bg);border-color:var(--pkg-line);color:#24262a}
+#package-list .select-row[aria-pressed="true"]{border-color:#c71832;box-shadow:inset 0 0 0 1px #c71832}
+#package-info[data-level]{background:var(--pkg-bg);border:1px solid var(--pkg-line);color:#24262a}
+#package-info[data-level] p,#package-info[data-level] .text-action{color:#41434a}
+#package-info .package-features{gap:10px}
+#package-info .package-features li{align-items:center;color:#27252b;gap:10px}
+#package-info .feature-mark{width:24px;height:24px;flex:none;display:inline-grid;place-items:center;border-radius:50%;font-size:16px;font-weight:700;line-height:1}
+#package-info .feature-added .feature-mark{background:#b91732;color:white}
+#package-info .feature-included .feature-mark{background:#ffffff90;color:#44434a}
+#package-info .feature-added{font-weight:600}
+#package-info[data-level] .btn{background:#b91732;color:white}
+#package-info[data-level] .package-panel-note{color:#41434a;opacity:1}
+.package-features .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+#package-info[data-level] .popular-badge{background:#fff4f4;color:#8e1630;border:1px solid #d8a5af}
+
+html[data-design] #package-info[data-level] h3 .popular-badge{background:#fff4f4;color:#8e1630;border-color:#d8a5af;animation:none}
+
+/* Tema ile uyumlu, kademeli pastel paketler */
+#package-list .select-row[data-pack="0"],#package-info[data-level="0"]{--pkg-bg:color-mix(in srgb,var(--brand) 0.5%,#fff);--pkg-line:color-mix(in srgb,var(--brand) 8%,#e4e5e7)}
+#package-list .select-row[data-pack="1"],#package-info[data-level="1"]{--pkg-bg:color-mix(in srgb,var(--brand) 1.5%,#fff);--pkg-line:color-mix(in srgb,var(--brand) 12%,#e4e5e7)}
+#package-list .select-row[data-pack="2"],#package-info[data-level="2"]{--pkg-bg:color-mix(in srgb,var(--brand) 2.5%,#fff);--pkg-line:color-mix(in srgb,var(--brand) 16%,#e4e5e7)}
+#package-list .select-row[data-pack="3"],#package-info[data-level="3"]{--pkg-bg:color-mix(in srgb,var(--brand) 4%,#fff);--pkg-line:color-mix(in srgb,var(--brand) 20%,#e4e5e7)}
+#package-list .select-row[aria-pressed="true"]{border-color:color-mix(in srgb,var(--brand) 48%,white);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--brand) 48%,white)}
+#package-info .feature-added .feature-mark,#package-info[data-level] .btn{background:var(--brand);color:#fff}
+html[data-design] #package-info[data-level] h3 .popular-badge{background:color-mix(in srgb,var(--brand) 8%,white);color:#25272b;border-color:var(--pkg-line)}
+#package-info .feature-added .feature-mark{position:relative;isolation:isolate;box-shadow:0 2px 7px color-mix(in srgb,var(--brand) 24%,transparent);animation:pkg-plus-enter .42s ease-out both}
+#package-info .feature-added .feature-mark::after{content:"";position:absolute;inset:-3px;border:1px solid var(--brand);border-radius:50%;opacity:0;animation:pkg-plus-ring 2.8s ease-out infinite}
+#package-info .feature-added:nth-child(3) .feature-mark::after{animation-delay:.35s}
+#package-info .feature-added:nth-child(4) .feature-mark::after{animation-delay:.7s}
+@keyframes pkg-plus-enter{from{transform:scale(.78) rotate(-35deg);opacity:.5}to{transform:scale(1) rotate(0);opacity:1}}
+@keyframes pkg-plus-ring{0%,55%{transform:scale(.88);opacity:0}65%{opacity:.35}90%,100%{transform:scale(1.2);opacity:0}}
+@media(prefers-reduced-motion:reduce){#package-info .feature-added .feature-mark,#package-info .feature-added .feature-mark::after{animation:none}}
